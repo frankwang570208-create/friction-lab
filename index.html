@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>硬幣滑行摩擦力實驗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>硬幣滑行：接觸面材質與摩擦力</h1>
+<p>讓硬幣從相同高度滑下，比較它在砂紙、木頭、壓克力板、A4影印紙上能滑多遠。</p>
+</div></header>
+
+<div class="band" style="padding-bottom:0">
+<div class="lab">
+  <div class="left">
+  <section class="stage">
+    <div class="cond" id="cond"></div>
+    <svg id="scene" viewBox="0 10 1000 345" role="img" aria-label="斜坡滑行實驗台">
+      <defs>
+        <pattern id="pSand" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#4f463d"/><circle cx="2" cy="2" r=".9" fill="#a3937e"/><circle cx="6" cy="5" r=".8" fill="#2b2520"/><circle cx="4" cy="7" r=".7" fill="#8a7b68"/></pattern>
+        <pattern id="pWood" width="30" height="8" patternUnits="userSpaceOnUse"><rect width="30" height="8" fill="#c48a4f"/><path d="M0 2h12M15 5h15M4 7h10" stroke="#a46a35" stroke-width=".8"/></pattern>
+        <linearGradient id="gAcr" x1="0" x2="1"><stop offset="0" stop-color="#cdeefc"/><stop offset=".5" stop-color="#8fcbe9"/><stop offset="1" stop-color="#e3f7ff"/></linearGradient>
+        <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f6f8"/><stop offset="1" stop-color="#d4ecef"/></linearGradient>
+        <linearGradient id="gCoin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f6"/><stop offset=".5" stop-color="#b9bdc2"/><stop offset="1" stop-color="#7d8288"/></linearGradient>
+        <clipPath id="magClip"><circle cx="885" cy="92" r="72"/></clipPath>
+      </defs>
+      <rect width="1000" height="380" fill="url(#gWall)"/>
+      <rect y="300" width="1000" height="80" fill="#c99b6c"/>
+      <rect y="300" width="1000" height="5" fill="#a87a4c"/>
+      <g id="dyn"></g><g id="tapeG"></g><g id="coinG"></g><g id="readG"></g><g id="magG"></g>
+    </svg>
+    <div id="msg" aria-live="polite"></div>
+  </section>
+  <section class="card">
+    <h2><span class="tag">實驗結果</span>硬幣滑行距離（cm）</h2>
+    <div class="scroll"><table id="tbl"></table></div>
+    <p class="note" id="tnote">以最上面硬幣的中心對準捲尺讀數；「✓」表示平均滑行距離最遠的材質。超過 60 cm 記為「＞60」。</p>
+    <div class="row"><button class="b" id="copy">複製表格</button><button class="b" id="clr">清除本組紀錄</button></div>
+    <details class="hist" id="hist" hidden><summary>之前的紀錄（改變高度或硬幣時自動保存）</summary><div id="histBody"></div></details>
+  </section>
+  </div>
+
+  <aside class="panel">
+    <div class="step"><h3><span class="n">1</span>斜坡高度（斜坡長固定 40 cm）</h3>
+      <div class="row" style="justify-content:space-between"><span class="hv" id="hv">15.0 cm</span><span class="note" id="ang"></span></div>
+      <input type="range" id="h" min="5" max="30" step="0.5" value="15" aria-label="斜坡高度">
+    </div>
+    <div class="step"><h3><span class="n">2</span>把硬幣拖到斜坡「起點線」</h3>
+      <div class="row" style="gap:22px">
+        <button class="drag" data-kind="coin" data-v="10"><span class="coin c10">10</span>10 元</button>
+        <button class="drag" data-kind="coin" data-v="5"><span class="coin c5">5</span>5 元</button>
+      </div>
+      <p class="note" style="margin:6px 0">再拖一枚同樣的硬幣到起點線上就會疊上去，最多疊三枚。放錯位置時，可以直接拖動斜坡上的硬幣修正。</p>
+      <div class="row"><span style="font-size:15px">疊放枚數</span><div class="seg" id="seg"><button data-n="1">1 枚</button><button data-n="2">2 枚</button><button data-n="3">3 枚</button></div><button class="b sm" id="off">取下硬幣</button></div>
+    </div>
+    <div class="step"><h3><span class="n">3</span>把材質拖到斜坡下方</h3>
+      <div class="row" style="gap:12px">
+        <button class="drag" data-kind="mat" data-v="sand"><span class="sw s-sand"></span>砂紙</button>
+        <button class="drag" data-kind="mat" data-v="wood"><span class="sw s-wood"></span>木頭</button>
+        <button class="drag" data-kind="mat" data-v="acr"><span class="sw s-acr"></span>壓克力板</button>
+        <button class="drag" data-kind="mat" data-v="paper"><span class="sw s-paper"></span>A4影印紙</button>
+      </div>
+    </div>
+    <div class="step"><h3><span class="n">4</span>把 60 cm 捲尺固定在底部</h3>
+      <button class="drag" data-kind="tape" data-v="1"><span class="tp"></span>捲尺 0–60 cm</button>
+    </div>
+    <div class="step"><h3>裝置檢查</h3><ul class="checks" id="checks"></ul></div>
+    <div class="row">
+      <button class="b" id="one">放手滑行一次</button>
+      <button class="b main" id="auto">自動滑行三次</button>
+    </div>
+  </aside>
+</div>
+</div>
+
+
+<div class="band">
+<div class="grid2">
+  <div class="left">
+  <section class="card">
+    <h2><span class="tag">比較</span>平均滑行距離</h2>
+    <div class="bars" id="bars"></div>
+    <p class="note" id="rank"></p>
+  </section>
+  <section class="card">
+    <h2><span class="tag">假設</span>我認為……</h2>
+    <textarea id="t0" placeholder="例如：物體在較容易滑動的材質表面會移動得比較遠。"></textarea>
+    <h2 style="margin-top:18px"><span class="tag">結論</span>依據假設與實驗結果</h2>
+    <textarea id="t3" placeholder="把結論記錄下來。結果和假設一樣嗎？若不一樣，要重新提出假設。"></textarea>
+  </section>
+  </div>
+  <section class="card">
+    <h2><span class="tag">討論</span></h2>
+    <label class="q" for="t1">1. 硬幣在不同材質表面的移動情形有什麼不同？</label>
+    <textarea id="t1"></textarea>
+    <label class="q" for="t2">2. 物體移動遠近和接觸面產生的阻力有什麼關係？</label>
+    <textarea id="t2"></textarea>
+    <label class="q" for="t4">3. 為什麼每次都要讓硬幣從相同高度滑下？換成 5 元硬幣結果會一樣嗎？</label>
+    <textarea id="t4"></textarea>
+  </section>
+</div>
+</div>
+
+
+
+<script src="js/app.js"></script>
+</body>
+</html>
