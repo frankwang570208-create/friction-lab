@@ -1,0 +1,78 @@
+/* VOICE: 國小自然課本的實驗頁——親切、清楚、一步一步來
+   IDEA: 課本「設計實作／實驗結果」頁面變成可以動手的實驗桌
+   PICTURE: 側視斜坡實驗台：書本墊高的硬紙板、桌面材質、黃色捲尺、放大鏡讀數
+   COLOUR and TYPE: 課本青綠 #22a9b8 為主、白紙、黃色編號 #f5b301 點睛；Noto Sans TC
+   LAYOUT: 上方實驗台＋右側操作步驟，下方觀察結果表、長條比較、討論與結論 */
+:root{color-scheme:light dark;--bg:light-dark(#f3fafb,#0f1d21);--card:light-dark(#fff,#16292e);--ink:light-dark(#173338,#e4f2f4);--mute:light-dark(#5b7378,#9db7bc);--teal:#22a9b8;--tealD:light-dark(#127c88,#5fd0dc);--line:light-dark(#cfe5e8,#2a454b);--yel:#f5b301;--red:#e2453c;--soft:light-dark(#e6f5f7,#1c363c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--teal);color:#fff;padding-block:22px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900;text-wrap:balance}
+header p{margin:0;opacity:.95}
+h2{font-size:24px;margin:0 0 14px;display:flex;gap:10px;align-items:center}
+.tag{background:var(--teal);color:#fff;border-radius:999px;padding:2px 12px;font-size:15px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;max-width:1240px;margin:0 auto}
+.stage,.panel,.card{background:var(--card);border:2px solid var(--line);border-radius:20px}
+.stage{padding:12px;display:flex;flex-direction:column;gap:10px}
+#scene{width:100%;height:auto;display:block;border-radius:14px;touch-action:none}
+.cond{display:flex;flex-wrap:wrap;gap:8px}
+.cond span{background:var(--soft);border-radius:999px;padding:3px 12px;font-size:14px;white-space:nowrap}
+#msg{min-height:48px;background:light-dark(#fff8e1,#2e2a16);border-radius:12px;padding:10px 14px;font-weight:500}
+.panel{padding:16px;display:flex;flex-direction:column;gap:16px}
+.step h3{margin:0 0 8px;font-size:17px;display:flex;gap:8px;align-items:center}
+.n{width:26px;height:26px;border-radius:50%;background:var(--yel);color:#fff;display:inline-grid;place-items:center;font-weight:900;font-size:15px;flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal)}
+.hv{font-size:26px;font-weight:900;color:var(--tealD)}
+.drag{cursor:grab;user-select:none;touch-action:none;border:none;font:inherit;color:inherit;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;min-height:44px}
+.drag:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.drag.on .sw,.drag.on .coin,.drag.on .tp{box-shadow:0 0 0 4px var(--yel)}
+.coin{border-radius:50%;display:grid;place-items:center;font-weight:900;color:#4a4f55;background:radial-gradient(circle at 35% 30%,#fff,#d3d6da 45%,#8e939a);border:3px solid #a3a8ae}
+.c10{width:56px;height:56px;font-size:20px}.c5{width:47px;height:47px;font-size:18px}
+.sw{width:62px;height:40px;border-radius:8px;border:1px solid #0002}
+.s-sand{background:#4f463d radial-gradient(#9a8c79 1px,transparent 1.4px) 0 0/5px 5px}
+.s-wood{background:repeating-linear-gradient(100deg,#c48a4f 0 6px,#ad733b 6px 8px,#d29d62 8px 14px)}
+.s-acr{background:linear-gradient(135deg,#d6f1fc,#9fd3ee 50%,#e6f8ff);border-color:#6fb3d6}
+.s-paper{background:#fff;border-color:#c9c9c9}
+.tp{width:120px;height:22px;border-radius:4px;background:repeating-linear-gradient(90deg,#222 0 1px,transparent 1px 8px) #ffd23f;background-size:8px 8px;background-repeat:repeat-x;border:1px solid #c9a000}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.checks li::before{content:"○";display:inline-block;width:22px;color:var(--mute);font-weight:900}
+.checks li.ok::before{content:"✓";color:#1b9e55}
+.checks li.bad{color:var(--red);font-weight:700}.checks li.bad::before{content:"✗";color:var(--red)}
+.seg{display:flex;border:2px solid var(--teal);border-radius:12px;overflow:hidden}
+.seg button{min-height:40px;min-width:52px;border:0;background:var(--card);color:var(--tealD);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.seg button+button{border-left:2px solid var(--teal)}.seg button.on{background:var(--teal);color:#fff}
+button.b.sm{flex:none;min-height:40px;font-size:15px}
+#msg.warn{background:light-dark(#ffe3e0,#3a1d1b);color:light-dark(#a3221a,#ffb4ab)}
+#scene .coinHit{cursor:grab}
+button.b{min-height:46px;border-radius:12px;border:2px solid var(--teal);background:var(--card);color:var(--tealD);font:700 16px "Noto Sans TC",sans-serif;padding:0 14px;cursor:pointer;flex:1}
+button.b.main{background:var(--teal);color:#fff}
+button.b:disabled{opacity:.4;cursor:not-allowed}
+.ghost{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-50%) scale(1.1);opacity:.9}
+.left{display:flex;flex-direction:column;gap:18px}.lab,.grid2{align-items:start}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;max-width:1240px;margin:0 auto}
+.card{padding:16px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{border:1px solid var(--line);padding:9px 8px;text-align:center}
+thead th{background:var(--teal);color:#fff;white-space:nowrap}
+tbody th{color:var(--tealD);background:var(--soft);font-weight:700;white-space:nowrap}
+td{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.new{animation:pop .9s}
+@keyframes pop{0%{background:#ffe680}100%{background:transparent}}
+tr.avg td{font-weight:900;color:var(--tealD)}
+.chk{color:var(--red);font-weight:900;font-size:20px}
+.bars{display:grid;gap:8px;margin-top:6px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:15px}
+.bar i{display:block;height:22px;border-radius:6px;background:var(--teal);transition:width .6s}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--mute)}
+textarea{width:100%;min-height:76px;border:2px solid var(--line);border-radius:12px;padding:10px;font:16px/1.5 "Noto Sans TC",sans-serif;background:var(--card);color:var(--ink);resize:vertical}
+label.q{display:block;font-weight:700;margin:12px 0 6px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:32px}
+.hist table{font-size:14px;margin:8px 0 14px}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.lab,.grid2{grid-template-columns:minmax(0,1fr)}.lab>.left{display:contents}.stage{order:1}.panel{order:2}.lab .card{order:3}}
+@media(prefers-reduced-motion:reduce){td.new{animation:none}.bar i{transition:none}}
