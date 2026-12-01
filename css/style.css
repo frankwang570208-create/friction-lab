@@ -76,3 +76,17 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .scroll{overflow-x:auto}
 @media(max-width:900px){.lab,.grid2{grid-template-columns:minmax(0,1fr)}.lab>.left{display:contents}.stage{order:1}.panel{order:2}.lab .card{order:3}}
 @media(prefers-reduced-motion:reduce){td.new{animation:none}.bar i{transition:none}}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:8px}
+.who label{display:flex;flex-direction:column;font-weight:700;gap:4px}
+.who input{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font:16px "Noto Sans TC",sans-serif;background:var(--card);color:var(--ink)}
+.who input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.miss{border-color:var(--red)!important;background:light-dark(#fff3f2,#2c1918)!important}
+#todo .box{margin-top:12px;border-radius:12px;padding:12px 16px;background:light-dark(#ffe3e0,#3a1d1b);color:light-dark(#a3221a,#ffb4ab)}
+#todo .box.ok{background:light-dark(#e2f6ea,#163222);color:light-dark(#11693a,#8fe0b0)}
+#todo ul{margin:6px 0 0;padding-left:1.3em}
+.steps2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.steps2>div{background:var(--soft);border-radius:14px;padding:14px}
+a.b.lnk{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.pv{border:2px solid var(--line);border-radius:14px;padding:22px;background:#fff;color:#222;max-height:560px;overflow:auto}
+.pv table{margin:8px 0}.pv th,.pv td{border:1px solid #999}.pv img{max-width:100%}
+@media(max-width:700px){.who,.steps2{grid-template-columns:minmax(0,1fr)}}

@@ -260,6 +260,135 @@ $('#copy').onclick=async()=>{
 };
 ['t0','t1','t2','t3','t4'].forEach(id=>{const t=$('#'+id);try{t.value=localStorage.getItem('fric-'+id)||''}catch(_){}t.addEventListener('input',()=>{try{localStorage.setItem('fric-'+id,t.value)}catch(_){}})});
 
+// ===== report export =====
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const QS=[['t0','假設'],['t1','討論 1：硬幣在不同材質表面的移動情形有什麼不同？'],['t2','討論 2：物體移動遠近和接觸面產生的阻力有什麼關係？'],['t4','討論 3：為什麼每次都要讓硬幣從相同高度滑下？換成 5 元硬幣結果會一樣嗎？'],['t3','結論']];
+const WHO=[['sClass','班級'],['sNo','座號'],['sName','姓名']];
+WHO.forEach(([id])=>{const t=$('#'+id);try{t.value=localStorage.getItem('fric-'+id)||''}catch(_){}t.addEventListener('input',()=>{try{localStorage.setItem('fric-'+id,t.value)}catch(_){}t.classList.remove('miss')})});
+QS.forEach(([id])=>$('#'+id).addEventListener('input',e=>e.target.classList.remove('miss')));
+let rep=null;
+function validate(){
+  const miss=[];let first=null;
+  [...WHO,...QS].forEach(([id,n])=>{const el=$('#'+id);if(el.value.trim().length<2&&!(id==='sNo'&&el.value.trim())){miss.push(`「${n.split('：')[0]}」還沒填寫`);el.classList.add('miss');first=first||el}});
+  ORDER.forEach(k=>{const c=data[k].filter(v=>v!=null).length;if(c<3)miss.push(`「${MATS[k].n}」的實驗紀錄還沒完成（已做 ${c} / 3 次）`)});
+  return {miss,first};
+}
+function chartCanvas(){
+  const W=1200,H=640,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const F='"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  g.fillStyle='#173338';g.font=`700 34px ${F}`;g.fillText('不同材質的平均滑行距離（cm）',60,58);
+  g.font=`22px ${F}`;g.fillStyle='#5b7378';g.fillText(`斜坡高度 ${st.h.toFixed(1)} cm、斜坡長 30 cm、${coinName()}`,60,96);
+  const x0=150,x1=W-50,y0=H-80,y1=130,av=ORDER.map(avg),mx=Math.max(...av);
+  g.strokeStyle='#dfe8ea';g.lineWidth=1;g.textAlign='right';g.font=`20px ${F}`;g.fillStyle='#5b7378';
+  for(let v=0;v<=60;v+=10){const y=y0-(y0-y1)*v/60;g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();g.fillText(v,x0-12,y+7)}
+  const bw=(x1-x0)/ORDER.length;
+  ORDER.forEach((k,i)=>{const v=av[i],vv=Math.min(v,60),h=(y0-y1)*vv/60,x=x0+i*bw+bw*.2,w=bw*.6;
+    g.fillStyle=v===mx?'#f5a000':'#22a9b8';g.fillRect(x,y0-h,w,h);
+    g.textAlign='center';g.fillStyle='#173338';g.font=`700 26px ${F}`;g.fillText(v>60?'＞60':v.toFixed(1),x+w/2,y0-h-12);
+    g.font=`24px ${F}`;g.fillText(MATS[k].n,x+w/2,y0+36)});
+  g.strokeStyle='#173338';g.lineWidth=2;g.beginPath();g.moveTo(x0,y1-10);g.lineTo(x0,y0);g.lineTo(x1,y0);g.stroke();
+  return cv;
+}
+function buildReport(){
+  const who=Object.fromEntries(WHO.map(([id,n])=>[n,$('#'+id).value.trim()]));
+  const ans=Object.fromEntries(QS.map(([id])=>[id,$('#'+id).value.trim()]));
+  const av=ORDER.map(avg),mx=Math.max(...av);
+  const rows=[['次數＼材質',...ORDER.map(k=>MATS[k].n)],...['第一次','第二次','第三次'].map((r,i)=>[r,...ORDER.map(k=>fmt(data[k][i]))]),['平均',...av.map(v=>v>60?'＞60':v.toFixed(1))],['較遠',...av.map(v=>v===mx?'✓':'')]];
+  const rank=ORDER.map((k,i)=>[k,av[i]]).sort((a,b)=>b[1]-a[1]).map(x=>MATS[x[0]].n).join(' ＞ ');
+  const cv=chartCanvas();
+  return {who,ans,rows,rank,png:cv.toDataURL('image/png'),date:new Date().toLocaleDateString('zh-TW'),
+    cond:[`斜坡長度：30 cm（固定）`,`斜坡高度：${st.h.toFixed(1)} cm（角度約 ${(th()*180/Math.PI).toFixed(1)}°）`,`硬幣：${coinName()}，每次都放在斜坡 ${START} cm 的起點線`,`接觸面材質：砂紙、木頭、壓克力板、A4影印紙`,`測量工具：60 cm 捲尺（0 對準斜坡底端）`],
+    steps:[`用書本把硬紙板一端墊高 ${st.h.toFixed(1)} cm，設成長 30 cm 的斜坡，在斜坡下方鋪設材質，並固定 60 cm 捲尺。`,`把${coinName()}硬幣放在斜坡起點線，放手讓硬幣滑落。`,`硬幣停止後，讀出硬幣中心對準捲尺的刻度（滑行距離）。`,`每種材質各做三次並求平均，再比較哪一種材質滑得比較遠。`]};
+}
+function reportHTML(r){
+  const P=t=>`<p>${esc(t).replace(/\n/g,'<br>')}</p>`,H=t=>`<h2 style="color:#127c88;font-size:18pt;margin:18px 0 6px">${esc(t)}</h2>`;
+  const tb=`<table style="border-collapse:collapse;width:100%">${r.rows.map((row,i)=>`<tr>${row.map((c,j)=>i===0||j===0?`<th style="border:1px solid #888;padding:6px;background:${i===0?'#22a9b8':'#e6f5f7'};color:${i===0?'#fff':'#127c88'}">${esc(c)}</th>`:`<td style="border:1px solid #888;padding:6px;text-align:center${c==='✓'?';color:#e2453c;font-weight:bold':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+  return `<div style="font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;font-size:12pt;line-height:1.6">
+<h1 style="font-size:22pt;color:#173338;margin:0 0 6px">自然科實驗報告：接觸面材質與摩擦力</h1>
+<p>班級：${esc(r.who['班級'])}　座號：${esc(r.who['座號'])}　姓名：${esc(r.who['姓名'])}　日期：${esc(r.date)}</p>
+${H('一、研究問題')}${P('硬幣在不同材質的接觸面上，滑行的距離會一樣嗎？')}
+${H('二、假設')}${P(r.ans.t0)}
+${H('三、實驗設計')}<ul>${r.cond.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+${H('四、實驗步驟')}<ol>${r.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+${H('五、實驗紀錄（滑行距離，單位：cm）')}${tb}
+<p>滑行距離由遠到近：${esc(r.rank)}</p>
+${H('六、實驗結果圖表')}<p><img src="${r.png}" width="600" alt="平均滑行距離長條圖"></p>
+${H('七、討論')}${QS.slice(1,4).map(([id,n])=>`<p><b>${esc(n.replace(/^討論 (\d)：/,'$1. '))}</b></p>${P(r.ans[id])}`).join('')}
+${H('八、結論')}${P(r.ans.t3)}
+</div>`;
+}
+// ---- minimal .docx writer (stored zip, no library) ----
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  files.forEach(([name,data])=>{
+    const nb=enc.encode(name),db=typeof data==='string'?enc.encode(data):data,crc=crc32(db),h=new DataView(new ArrayBuffer(30));
+    [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,0,2],[12,0x21,2],[14,crc,4],[18,db.length,4],[22,db.length,4],[26,nb.length,2],[28,0,2]].forEach(([o,v,s])=>s===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+    const c=new DataView(new ArrayBuffer(46));
+    [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,0,2],[14,0x21,2],[16,crc,4],[20,db.length,4],[24,db.length,4],[28,nb.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]].forEach(([o,v,s])=>s===4?c.setUint32(o,v,true):c.setUint16(o,v,true));
+    parts.push(new Uint8Array(h.buffer),nb,db);cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+db.length;
+  });
+  const csize=cen.reduce((s,p)=>s+p.length,0),e=new DataView(new ArrayBuffer(22));
+  [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,files.length,2],[10,files.length,2],[12,csize,4],[16,off,4],[20,0,2]].forEach(([o,v,s])=>s===4?e.setUint32(o,v,true):e.setUint16(o,v,true));
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+function docx(r){
+  const x=t=>esc(t);
+  const run=(t,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Microsoft JhengHei"/>${o.b?'<w:b/>':''}${o.color?`<w:color w:val="${o.color}"/>`:''}<w:sz w:val="${o.sz||24}"/></w:rPr>${String(t).split('\n').map(x).map(s=>`<w:t xml:space="preserve">${s}</w:t>`).join('<w:br/>')}</w:r>`;
+  const P=(t,o={})=>`<w:p><w:pPr><w:spacing w:before="${o.before||0}" w:after="120"/>${o.jc?`<w:jc w:val="${o.jc}"/>`:''}</w:pPr>${run(t,o)}</w:p>`;
+  const H=t=>P(t,{b:1,sz:30,color:'127C88',before:240});
+  const cell=(t,i,j)=>{const head=i===0,side=j===0&&i>0;return `<w:tc><w:tcPr><w:tcW w:w="1800" w:type="dxa"/>${head?'<w:shd w:val="clear" w:color="auto" w:fill="22A9B8"/>':side?'<w:shd w:val="clear" w:color="auto" w:fill="E6F5F7"/>':''}</w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr>${run(t,{b:head||side||t==='✓',color:head?'FFFFFF':side?'127C88':t==='✓'?'E2453C':null})}</w:p></w:tc>`};
+  const B='<w:top w:val="single" w:sz="6" w:color="888888"/><w:left w:val="single" w:sz="6" w:color="888888"/><w:bottom w:val="single" w:sz="6" w:color="888888"/><w:right w:val="single" w:sz="6" w:color="888888"/><w:insideH w:val="single" w:sz="6" w:color="888888"/><w:insideV w:val="single" w:sz="6" w:color="888888"/>';
+  const tbl=`<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>${B}</w:tblBorders></w:tblPr><w:tblGrid>${'<w:gridCol w:w="1800"/>'.repeat(5)}</w:tblGrid>${r.rows.map((row,i)=>`<w:tr>${row.map((c,j)=>cell(c,i,j)).join('')}</w:tr>`).join('')}</w:tbl>`;
+  const cx=5715000,cy=Math.round(cx*640/1200);
+  const img=`<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="chart"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="chart.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  const body=[P('自然科實驗報告：接觸面材質與摩擦力',{b:1,sz:40}),
+    P(`班級：${r.who['班級']}　座號：${r.who['座號']}　姓名：${r.who['姓名']}　日期：${r.date}`),
+    H('一、研究問題'),P('硬幣在不同材質的接觸面上，滑行的距離會一樣嗎？'),
+    H('二、假設'),P(r.ans.t0),
+    H('三、實驗設計'),...r.cond.map(t=>P('• '+t)),
+    H('四、實驗步驟'),...r.steps.map((t,i)=>P(`${i+1}. ${t}`)),
+    H('五、實驗紀錄（滑行距離，單位：cm）'),tbl,P(`滑行距離由遠到近：${r.rank}`,{before:120}),
+    H('六、實驗結果圖表'),img,
+    H('七、討論'),...QS.slice(1,4).flatMap(([id,n])=>[P(n.replace(/^討論 (\d)：/,'$1. '),{b:1}),P(r.ans[id])]),
+    H('八、結論'),P(r.ans.t3)].join('');
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1300" w:right="1300" w:bottom="1300" w:left="1300" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const pngB=Uint8Array.from(atob(r.png.split(',')[1]),c=>c.charCodeAt(0));
+  return zip([
+    ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdImg" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/chart.png"/></Relationships>'],
+    ['word/document.xml',doc],['word/media/chart.png',pngB]]);
+}
+function showTodo(html,ok){$('#todo').innerHTML=`<div class="box${ok?' ok':''}">${html}</div>`}
+$('#mk').onclick=()=>{
+  document.querySelectorAll('.miss').forEach(e=>e.classList.remove('miss'));
+  const {miss,first}=validate();
+  if(miss.length){rep=null;$('#out').hidden=true;
+    showTodo(`<b>還不能輸出報告，請先完成下面 ${miss.length} 項：</b><ul>${miss.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`);
+    if(first){first.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>first.focus({preventScroll:true}),400)}
+    return}
+  rep=buildReport();
+  $('#pv').innerHTML=reportHTML(rep);$('#out').hidden=false;
+  showTodo('<b>全部完成了！</b>請看下面的報告預覽，再選一種方式輸出成 Google 文件。',true);
+};
+$('#dl').onclick=()=>{
+  if(!rep)return;
+  const b=docx(rep),a=document.createElement('a'),w=rep.who;
+  a.href=URL.createObjectURL(b);a.download=`摩擦力實驗報告_${w['班級']}_${w['座號']}號_${w['姓名']}.docx`.replace(/[\\/:*?"<>|\s]/g,'');
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  showTodo('報告檔已下載。上傳到 Google 雲端硬碟 → 在檔案上按右鍵 →「選擇開啟工具」→「Google 文件」。',true);
+};
+$('#cp').onclick=async()=>{
+  if(!rep)return;
+  const html=reportHTML(rep),txt=$('#pv').innerText;
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);showTodo('報告已複製！現在按「② 開啟新的 Google 文件」，在文件裡按 Ctrl+V（平板長按 → 貼上）。',true)}
+  catch(_){const s=getSelection(),r=document.createRange();r.selectNodeContents($('#pv'));s.removeAllRanges();s.addRange(r);
+    try{document.execCommand('copy');s.removeAllRanges();showTodo('報告已複製！現在按「② 開啟新的 Google 文件」，在文件裡貼上。',true)}catch(__){showTodo('這個瀏覽器不允許自動複製：報告預覽已經選取，請按 Ctrl+C（或長按 → 拷貝）後貼到 Google 文件。')}}
+};
+
 refresh();render();
 msg('步驟：調整斜坡高度 → 把硬幣拖到斜坡的綠色起點線 → 把材質拖到斜坡下方 → 固定捲尺。');
 }
