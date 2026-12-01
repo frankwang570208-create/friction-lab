@@ -1,7 +1,7 @@
 {
 const $=s=>document.querySelector(s);
-const svg=$('#scene'),dyn=$('#dyn'),tapeG=$('#tapeG'),coinG=$('#coinG'),readG=$('#readG'),magG=$('#magG');
-const L=40,START=38,TOL=1.5,S=8,BX=360,Y0=292,G=980,SLOW=1.8,MUS=0.26,MUB=0.22,LOSS=0.85;
+const prevG=$('#prevG'),svg=$('#scene'),dyn=$('#dyn'),tapeG=$('#tapeG'),coinG=$('#coinG'),readG=$('#readG'),magG=$('#magG');
+const L=30,START=28,TOL=1,S=10,BX=330,Y0=292,G=980,SLOW=1.8,MUS=0.26,MUB=0.22,LOSS=0.85;
 const MATS={sand:{n:'砂紙',mu:0.80,fill:'url(#pSand)'},wood:{n:'木頭',mu:0.42,fill:'url(#pWood)'},acr:{n:'壓克力板',mu:0.20,fill:'url(#gAcr)'},paper:{n:'A4影印紙',mu:0.32,fill:'#fdfdf9'}};
 const ORDER=['sand','wood','acr','paper'];
 const COINS={'10':{n:'10 元',r:1.3},'5':{n:'5 元',r:1.1}};
@@ -28,7 +28,7 @@ function drawCoin(){
   for(let k=0;k<st.n;k++){const p=coinPos(st.pos,k);o+=`<g transform="translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${p.rot.toFixed(2)})"><ellipse rx="${p.r}" ry="3.6" fill="url(#gCoin)" stroke="#6d7278" stroke-width=".8"/><ellipse cy="-1.2" rx="${p.r*.8}" ry="1.6" fill="#fff" opacity=".55"/></g>`}
   const top=coinPos(st.pos,st.n-1);
   if(st.loc==='wrong')o+=`<circle cx="${top.x}" cy="${top.y}" r="${top.r+8}" fill="none" stroke="#e2453c" stroke-width="2.5" stroke-dasharray="4 3"/><text x="${top.x}" y="${top.y-top.r-14}" text-anchor="middle" font-size="14" font-weight="700" fill="#e2453c">位置錯誤！</text>`;
-  if(!st.busy)o+=`<circle class="coinHit" cx="${top.x}" cy="${top.y}" r="18" fill="transparent"/>`;
+  if(!st.busy)o+=`<circle class="coinHit" cx="${top.x}" cy="${top.y}" r="28" fill="transparent"/>`;
   coinG.innerHTML=o;
 }
 function drawScene(){
@@ -37,21 +37,23 @@ function drawScene(){
   const bh=300-(Ty+6),n=Math.max(1,Math.round(bh/26)),cols=['#e06d5b','#4c8fd6','#f2b134','#5bb47a','#8a6bd1'];
   for(let i=0;i<n;i++){const y=300-(i+1)*bh/n;o+=`<rect x="${Tx-40}" y="${y}" width="${50-(i%2)*6}" height="${bh/n-1}" rx="3" fill="${cols[i%5]}" stroke="#0003"/>`}
   o+=`<polygon points="${BX},${Y0} ${Tx},${Ty} ${Tx},${Ty+6} ${BX},${Y0+6}" fill="#cfc8bb" stroke="#958d80"/>`;
-  // 10 cm scale on the board
-  for(let i=0;i<=4;i++){const p=slopePt(i*10),x2=p.x-s*11,y2=p.y+c*11,lx=i?p.x-s*24:BX-24,ly=i?p.y+c*24:Y0+1;
-    o+=`<line x1="${p.x+s*1}" y1="${p.y-c*1}" x2="${x2}" y2="${y2}" stroke="#333" stroke-width="1.6"/><rect x="${lx-13}" y="${ly-9}" width="26" height="17" rx="5" fill="#fff" stroke="#958d80"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#333">${i*10}</text>`}
-  const mid=slopePt(16);
+  // scale on the board: big tick every 10 cm, small tick every 5 cm
+  for(let i=0;i<=L/5;i++){const big=i%2===0,p=slopePt(i*5),len=big?12:7,x2=p.x-s*len,y2=p.y+c*len;
+    o+=`<line x1="${p.x+s*1}" y1="${p.y-c*1}" x2="${x2}" y2="${y2}" stroke="#333" stroke-width="${big?1.8:1.2}"/>`;
+    if(big){const lx=i?p.x-s*26:BX-26,ly=i?p.y+c*26:Y0+1;o+=`<rect x="${lx-14}" y="${ly-10}" width="28" height="19" rx="5" fill="#fff" stroke="#958d80"/><text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#333">${i*5}</text>`}}
+  const mid=slopePt(12);
   o+=`<text x="${mid.x+s*16}" y="${mid.y-c*16}" transform="rotate(${a*180/Math.PI} ${mid.x+s*16} ${mid.y-c*16})" text-anchor="middle" font-size="15" fill="#d84b4b" font-weight="700">硬紙板（cm）</text>`;
   // start line
-  const sp=slopePt(START);
+  const sp=slopePt(START),z1=slopePt(START-TOL),z2=slopePt(START+TOL);
+  o+=`<polygon points="${z1.x},${z1.y} ${z2.x},${z2.y} ${z2.x+s*24},${z2.y-c*24} ${z1.x+s*24},${z1.y-c*24}" fill="#1b9e55" opacity=".22"/>`;
   o+=`<line x1="${sp.x}" y1="${sp.y}" x2="${sp.x+s*30}" y2="${sp.y-c*30}" stroke="#1b9e55" stroke-width="2.5" stroke-dasharray="5 3"/><rect x="${sp.x+s*30-26}" y="${sp.y-c*30-26}" width="52" height="22" rx="11" fill="#1b9e55"/><text x="${sp.x+s*30}" y="${sp.y-c*30-10}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">起點線</text>`;
-  if(st.mat){const m=MATS[st.mat];o+=`<rect x="${BX}" y="${Y0}" width="480" height="8" fill="${m.fill}" stroke="#0004" stroke-width=".8"/><rect x="${BX+190}" y="${Y0-56}" width="${m.n.length*16+22}" height="26" rx="13" fill="#fff" stroke="#22a9b8" stroke-width="2"/><text x="${BX+201}" y="${Y0-38}" font-size="15" font-weight="700" fill="#127c88">${m.n}</text>`}
-  else o+=`<rect x="${BX}" y="${Y0-40}" width="480" height="48" rx="8" fill="#22a9b81a" stroke="#22a9b8" stroke-width="2" stroke-dasharray="6 4"/><text x="${BX+240}" y="${Y0-10}" text-anchor="middle" font-size="16" fill="#127c88">把材質拖到這裡</text>`;
+  if(st.mat){const m=MATS[st.mat];o+=`<rect x="${BX}" y="${Y0}" width="${60*S}" height="8" fill="${m.fill}" stroke="#0004" stroke-width=".8"/><rect x="${BX+190}" y="${Y0-56}" width="${m.n.length*16+22}" height="26" rx="13" fill="#fff" stroke="#22a9b8" stroke-width="2"/><text x="${BX+201}" y="${Y0-38}" font-size="15" font-weight="700" fill="#127c88">${m.n}</text>`}
+  else o+=`<rect x="${BX}" y="${Y0-40}" width="${60*S}" height="48" rx="8" fill="#22a9b81a" stroke="#22a9b8" stroke-width="2" stroke-dasharray="6 4"/><text x="${BX+30*S}" y="${Y0-10}" text-anchor="middle" font-size="16" fill="#127c88">把材質拖到這裡</text>`;
   dyn.innerHTML=o;
-  if(st.tape){let t=`<rect x="352" y="303" width="496" height="18" fill="#ffd23f" stroke="#c9a000"/><rect x="848" y="300" width="34" height="26" rx="6" fill="#d33d3d"/><text x="865" y="318" font-size="9" fill="#fff" text-anchor="middle">60cm</text>`;
-    for(let i=0;i<=60;i++){const x=BX+i*S,l=i%10?i%5?3.5:6:9;t+=`<line x1="${x}" y1="303" x2="${x}" y2="${303+l}" stroke="#222" stroke-width=".7"/>`;if(i%5===0)t+=`<text x="${x}" y="319" font-size="${i%10?5:7}" text-anchor="middle" fill="#222">${i}</text>`}
+  if(st.tape){let t=`<rect x="${BX-8}" y="303" width="${60*S+16}" height="18" fill="#ffd23f" stroke="#c9a000"/><rect x="${BX+60*S+8}" y="300" width="34" height="26" rx="6" fill="#d33d3d"/><text x="${BX+60*S+25}" y="318" font-size="9" fill="#fff" text-anchor="middle">60cm</text>`;
+    for(let i=0;i<=60;i++){const x=BX+i*S,l=i%10?i%5?3.5:6:9;t+=`<line x1="${x}" y1="303" x2="${x}" y2="${303+l}" stroke="#222" stroke-width=".7"/>`;if(i%5===0)t+=`<text x="${x}" y="319" font-size="${i%10?6:8}" text-anchor="middle" fill="#222">${i}</text>`}
     tapeG.innerHTML=t}
-  else tapeG.innerHTML=`<rect x="${BX}" y="306" width="480" height="24" rx="6" fill="#ffd23f33" stroke="#c9a000" stroke-width="2" stroke-dasharray="6 4"/><text x="${BX+240}" y="323" text-anchor="middle" font-size="14" fill="#8a6d00">捲尺固定在這裡（0 對準斜坡底端）</text>`;
+  else tapeG.innerHTML=`<rect x="${BX}" y="306" width="${60*S}" height="24" rx="6" fill="#ffd23f33" stroke="#c9a000" stroke-width="2" stroke-dasharray="6 4"/><text x="${BX+30*S}" y="323" text-anchor="middle" font-size="14" fill="#8a6d00">捲尺固定在這裡（0 對準斜坡底端）</text>`;
   drawCoin();
 }
 function checks(){
@@ -68,7 +70,7 @@ function checks(){
 function cond(){
   $('#hv').textContent=st.h.toFixed(1)+' cm';
   $('#ang').textContent='斜坡角度約 '+(th()*180/Math.PI).toFixed(1)+'°';
-  $('#cond').innerHTML=[`斜坡高度 ${st.h.toFixed(1)} cm`,'斜坡長 40 cm（固定）',`硬幣 ${coinName()}`,`材質 ${st.mat?MATS[st.mat].n:'未鋪設'}`].map(t=>`<span>${t}</span>`).join('');
+  $('#cond').innerHTML=[`斜坡高度 ${st.h.toFixed(1)} cm`,'斜坡長 30 cm（固定）',`硬幣 ${coinName()}`,`材質 ${st.mat?MATS[st.mat].n:'未鋪設'}`].map(t=>`<span>${t}</span>`).join('');
   document.querySelectorAll('.drag').forEach(b=>b.classList.toggle('on',(b.dataset.kind==='coin'&&b.dataset.v===st.coin)||(b.dataset.kind==='mat'&&b.dataset.v===st.mat)||(b.dataset.kind==='tape'&&st.tape)));
 }
 const fmt=v=>v==null?'':v>60?'＞60':v.toFixed(1);
@@ -103,8 +105,8 @@ function refresh(){drawScene();cond();checks()}
 function setAt(u){
   clearRead();
   if(Math.abs(u-START)<=TOL){placeStart();msg(`${coinName()}已放在起點線上。`)}
-  else{st.loc='wrong';st.u=Math.max(.5,Math.min(40.5,u));st.pos={u:st.u};
-    msg(u>START?`放錯位置！硬幣超出起點線，快掉出斜坡頂端了。每次都要放在同一個位置——綠色的「起點線」。`:`放錯位置！硬幣放在斜坡約 ${st.u.toFixed(1)} cm 處，不在起點線（約 ${START} cm）。每次都要放在同一個位置，請把硬幣拖到綠色的起點線。`,true)}
+  else{st.loc='wrong';st.u=Math.max(.5,Math.min(L+.5,u));st.pos={u:st.u};
+    msg(u>START?`放錯位置！硬幣超出起點線，快掉出斜坡頂端了。每次都要放在同一個位置——綠色的「起點線」。`:`放錯位置！硬幣放在斜坡約 ${st.u.toFixed(1)} cm 處，不在起點線（${START} cm，前後 1 cm 內會自動對齊）。每次都要放在同一個位置，請把硬幣拖到綠色的起點線。`,true)}
 }
 function dropCoin(v,u){
   if(st.busy)return;
@@ -195,22 +197,32 @@ document.querySelectorAll('.drag').forEach(b=>{
     if(!drag||drag.b!==b)return;
     if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.moved=true;drag.g=b.firstElementChild.cloneNode(true);drag.g.classList.add('ghost');document.body.append(drag.g)}
     if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}
+    if(drag.moved&&b.dataset.kind==='coin'){const on=preview(b.dataset.v,e);if(drag.g)drag.g.style.opacity=on?.15:.9}
   });
   b.addEventListener('pointerup',e=>{
     if(!drag||drag.b!==b)return;
-    const {moved,g}=drag;drag=null;if(g)g.remove();
+    const {moved,g}=drag;drag=null;if(g)g.remove();prevG.innerHTML='';
     const k=b.dataset.kind,v=b.dataset.v;
     if(!moved){place(k,v);return}
     const r=svg.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){msg('請把它拖到實驗台上。',true);return}
     const p=toSvg(e);
-    if(k==='coin'){const q=proj(p);if(q.u>=-1&&q.u<=43&&q.h>-12&&q.h<70)dropCoin(v,q.u);else msg('硬幣要放在斜坡（硬紙板）上，對準綠色的起點線。',true)}
+    if(k==='coin'){const q=proj(p);if(q.u>=-1&&q.u<=L+3&&q.h>-12&&q.h<70)dropCoin(v,q.u);else msg('硬幣要放在斜坡（硬紙板）上，對準綠色的起點線。',true)}
     else if(p.x>BX-30&&p.y>200)place(k,v);
     else msg(k==='mat'?'材質要鋪在斜坡底端右邊的桌面上。':'捲尺要固定在斜坡底端右邊的桌面上。',true);
   });
-  b.addEventListener('pointercancel',()=>{if(drag?.g)drag.g.remove();drag=null});
+  b.addEventListener('pointercancel',()=>{if(drag?.g)drag.g.remove();drag=null;prevG.innerHTML=''});
   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();place(b.dataset.kind,b.dataset.v)}});
 });
+// live preview of where a dragged coin will land
+function preview(v,e){
+  const q=proj(toSvg(e));
+  if(!(q.u>=-1&&q.u<=L+3&&q.h>-12&&q.h<70)){prevG.innerHTML='';return false}
+  const ok=Math.abs(q.u-START)<=TOL,u=ok?START:Math.max(0,Math.min(L+.5,q.u)),a=th(),s=Math.sin(a),c=Math.cos(a),p=slopePt(u),r=COINS[v].r*S;
+  const x=p.x+s*3.6,y=p.y-c*3.6,col=ok?'#1b9e55':'#e2453c',t=ok?'放開就對齊起點線':`${q.u.toFixed(1)} cm，不在起點線`;
+  prevG.innerHTML=`<g transform="translate(${x} ${y}) rotate(${a*180/Math.PI})"><ellipse rx="${r}" ry="3.6" fill="${col}" opacity=".55" stroke="${col}" stroke-width="1.5"/></g><rect x="${x-78}" y="${y-60}" width="156" height="26" rx="13" fill="${col}"/><text x="${x}" y="${y-42}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${t}</text>`;
+  return true;
+}
 // drag the coin that is already in the scene
 let cd=null;
 svg.addEventListener('pointerdown',e=>{
@@ -218,9 +230,9 @@ svg.addEventListener('pointerdown',e=>{
   cd={from:st.loc};st.loc='drag';clearRead();svg.setPointerCapture(e.pointerId);checks();
 });
 svg.addEventListener('pointermove',e=>{
-  if(!cd)return;const q=proj(toSvg(e));st.pos={u:Math.max(0,Math.min(41,q.u))};drawCoin();
+  if(!cd)return;const q=proj(toSvg(e)),ok=Math.abs(q.u-START)<=TOL;st.pos={u:ok?START:Math.max(0,Math.min(L+1,q.u))};drawCoin();preview(st.coin,e);
 });
-const endCd=e=>{if(!cd)return;cd=null;const q=proj(toSvg(e));setAt(Math.max(0,Math.min(41,q.u)));refresh()};
+const endCd=e=>{if(!cd)return;cd=null;prevG.innerHTML='';const q=proj(toSvg(e));setAt(Math.max(0,Math.min(L+1,q.u)));refresh()};
 svg.addEventListener('pointerup',endCd);svg.addEventListener('pointercancel',endCd);
 
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
