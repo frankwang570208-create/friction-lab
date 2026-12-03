@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>互動式摩擦力模擬實驗室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE: 親切、清楚的國小自然課學習單，有一位陪伴角色在旁碎碎念
+   IDEA: 一本攤開的實驗紀錄簿，格線紙上一張張圓角工作卡
+   PICTURE: 可拖曳的詞卡與句子空格本身就是畫面
+   COLOUR and TYPE: 格線白底、主色藍、編號黃、角色粉紅；Noto Sans TC
+   LAYOUT: 頂部固定分頁；每區左為工作卡、右為角色提示，手機改為上下堆疊 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#11141b);--grid:light-dark(#e3e8f1,#1b2130);--card:light-dark(#fff,#1a1f2b);
+--ink:light-dark(#1d2433,#e8ecf4);--mute:light-dark(#667085,#9aa3b5);--line:light-dark(#d6dce8,#2f384b);
+--soft:light-dark(#f2f5fa,#222938);--pri:light-dark(#2453d6,#86a2ff);--pri-ink:light-dark(#fff,#0f1630);--pri-soft:light-dark(#e8eeff,#1f2a4a);
+--pink:light-dark(#de4f85,#ff8fb5);--pink-soft:light-dark(#fff0f5,#2c1c26);--warn:light-dark(#b84f08,#ffb27a);--warn-soft:light-dark(#fff1e4,#2e2219);
+--ok:light-dark(#15784a,#6fdca6);--ok-soft:light-dark(#e5f6ec,#163026);--think-soft:light-dark(#edf1ff,#1e2440);--yel:#ffd54a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:76px}
+body{margin:0;color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;
+background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px;background-color:var(--bg)}
+button,select,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(3vw,14px)}
+header.top{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;padding:26px 0 14px}
+.kick{font-size:13px;color:var(--mute);margin:0}
+h1{font-size:clamp(28px,4.2vw,42px);line-height:1.1;margin:4px 0 0;font-weight:900;text-wrap:balance}
+.hello{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--pink);border-radius:18px;padding:10px 14px;max-width:440px;box-shadow:0 4px 14px rgb(0 0 0/.06)}
+.hello p{margin:0;font-size:14px}.hello b{color:var(--pink)}
+.ava{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#ffe9c7;display:grid;place-items:center;border:2px solid var(--pink-soft)}
+.ava svg,.ava img{width:100%;height:100%;object-fit:cover}
+.sm .ava{width:40px;height:40px}
+.up{font-size:13px;color:var(--pri);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
+nav.tabs{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:thin}
+.tab{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;white-space:nowrap}
+.tab.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri);font-weight:700}
+.tab.done::after{content:"✓";color:var(--ok);font-weight:900}
+.tab:disabled{opacity:.45;cursor:not-allowed}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;padding:22px 0;align-items:start}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+.sec.cur .card{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+h2{display:flex;align-items:center;gap:10px;font-size:24px;line-height:1.2;margin:0 0 16px;font-weight:900}
+h2 .no{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--yel);color:#3a2c00;font-size:17px}
+h2 small{font-size:14px;color:var(--mute);font-weight:500}
+h3{font-size:16px;margin:18px 0 8px}h3:first-of-type{margin-top:0}
+.note{font-size:13px;color:var(--mute);font-weight:400}
+.tpls{display:flex;flex-wrap:wrap;gap:10px}
+.tpl{min-height:44px;text-align:start;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
+.tpl b{display:block}.tpl span{font-size:13px;color:var(--mute)}
+.tpl[aria-pressed=true]{border-color:var(--pri);background:var(--pri-soft)}
+.sent{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;background:var(--soft);border-radius:14px;padding:22px 16px 16px;font-size:18px}
+.sw{display:inline-flex;flex-direction:column;align-items:center}
+.sw small{font-size:12px;color:var(--mute);line-height:1.3}
+.slot{min-width:128px;min-height:46px;padding:6px 12px;border:2px dashed var(--mute);border-radius:12px;background:var(--card);cursor:pointer;font-size:16px}
+.slot.full{border-style:solid;border-color:var(--pri);color:var(--pri);font-weight:700;background:var(--pri-soft)}
+.slot.hot{border-color:var(--pink);background:var(--pink-soft)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;padding:14px;border:1.5px dashed var(--line);border-radius:14px}
+.wc{min-height:44px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.wc:hover{border-color:var(--pri)}
+.wc.used{opacity:.32;cursor:default}
+.ghost{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg);box-shadow:0 10px 24px rgb(0 0 0/.2);background:var(--card);border-color:var(--pri)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{min-height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--pri);color:var(--pri-ink);font-weight:700;cursor:pointer}
+.btn.ghosty{background:var(--card);color:var(--pri);border:1.5px solid var(--pri)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.fb{margin-top:12px;padding:10px 14px;border-radius:12px;font-size:15px}
+.fb:empty{display:none}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}.fb.warn{background:var(--warn-soft);color:var(--warn)}
+.out{width:100%;min-height:52px;margin-top:6px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);font-size:17px}
+.out.fill{border-color:var(--ok);background:var(--ok-soft);font-weight:700}
+.vt{width:100%;border-collapse:collapse;border:1.5px solid var(--ink);border-radius:12px}
+.vt>tbody>tr>th{width:110px;background:var(--soft);font-size:17px;padding:12px;border-bottom:1.5px solid var(--line);vertical-align:middle}
+.vt>tbody>tr>td{padding:16px;border-bottom:1.5px solid var(--line)}
+.vt>tbody>tr:last-child>*{border-bottom:0}
+.grps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grp{display:flex;flex-direction:column;gap:6px;padding:10px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;font-size:14px}
+.grp.ctrl{border-color:var(--pri);background:var(--pri-soft)}
+.grp.dup{border-color:var(--warn);background:var(--warn-soft)}
+select{min-height:44px;font-size:16px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:13px;color:var(--mute)}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:1px solid var(--line)}
+.deps{display:flex;flex-wrap:wrap;gap:10px}
+.dep{min-height:52px;min-width:120px;text-align:start;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
+.dep small{display:block;color:var(--mute);font-size:13px}
+.dep[aria-pressed=true]{border-color:var(--pri);background:var(--pri-soft);font-weight:700}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chk label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.chk input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri);flex:none}
+.chk select{min-height:38px}
+textarea{width:100%;min-height:76px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:16px}
+.mt{width:100%;border-collapse:collapse}
+.mt th,.mt td{padding:10px;border-bottom:1px solid var(--line);text-align:start}
+.mt thead th{background:var(--soft);font-size:14px}
+.mt select{width:100%}
+.mk{font-weight:900;margin-left:6px}.mk.y{color:var(--ok)}.mk.n{color:var(--warn)}
+aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(--pink);border-radius:18px;padding:14px;display:grid;gap:10px}
+.who{display:flex;gap:10px;align-items:center}
+.who b{color:var(--pink);display:block}.who span{font-size:13px;color:var(--mute)}
+.bx{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.65}
+.bx.i{background:var(--pink-soft)}.bx.t{background:var(--think-soft)}.bx.w{background:var(--warn-soft)}.bx.k{background:var(--ok-soft);color:var(--ok)}
+.bx.t::before{content:"？想一想 ";color:var(--pri);font-weight:900}
+.bx.w::before{content:"！再看看 ";color:var(--warn);font-weight:900}
+.bx:empty{display:none}
+.bx em{font-style:normal;color:var(--pink);font-weight:700}.bx strong{color:var(--pri)}
+.soon{margin:10px 0 40px;padding:16px;border-radius:14px;border:1.5px dashed var(--line);color:var(--mute);text-align:center;background:var(--card)}
+.seg{display:flex;flex-wrap:wrap;gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.seg button{min-height:44px;padding:0 14px;border:0;border-right:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:15px}
+.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:var(--pri-soft);color:var(--pri);font-weight:700}
+.reps{display:inline-flex;align-items:center;gap:8px;margin:4px 0 6px}
+.box{margin-top:6px;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--soft)}
+.items{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.it{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:74px;min-height:78px;padding:4px 6px;border-radius:12px;border:0;background:transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:14px;line-height:1.2;color:var(--ink)}
+.it svg{width:52px;height:52px;flex:none;pointer-events:none;filter:drop-shadow(0 2px 2px rgb(0 0 0/.18));transition:transform .15s}.it:hover svg{transform:translateY(-3px) scale(1.06)}
+.it.ghost{background:none;box-shadow:none;font-size:0;transform:translate(-50%,-50%) scale(1.25)}.it.ghost svg{filter:drop-shadow(0 10px 8px rgb(0 0 0/.35))}
+.snap{position:fixed;width:60px;height:60px;margin:-30px 0 0 -30px;border:3px solid #15a35a;border-radius:50%;pointer-events:none;z-index:99;animation:snap .45s ease-out forwards}@keyframes snap{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+.fig5{margin-top:10px;border:1.5px solid var(--line);border-radius:14px;background:#f8fafc;overflow:hidden}
+.fig5 svg{display:block;width:100%;height:auto;touch-action:none;font-family:"Noto Sans TC",sans-serif}
+.zone{animation:blink 1.1s ease-in-out infinite}@keyframes blink{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.zone{animation:none}}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:10px}
+.cams{display:flex;flex-wrap:wrap;gap:6px}.cams button{min-height:40px;min-width:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.cams button:hover{border-color:var(--pri)}
+.fig3{position:relative;margin-top:10px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#e9f3f5}
+.fig3 canvas{display:block;width:100%;touch-action:none;cursor:grab}.fig3 canvas:active{cursor:grabbing}
+.hint3{position:absolute;right:10px;bottom:8px;font-size:13px;color:#4b5b66;background:#fffc;padding:2px 8px;border-radius:8px;pointer-events:none}
+.between{justify-content:space-between}.big{font-size:20px;font-weight:900;color:var(--pri)}
+.ctl5{margin-top:12px;padding:14px;border-radius:14px;background:var(--pri-soft)}
+.ctl5:empty{display:none}.ctl5 p{margin:0}
+.ctl5 .row{margin-top:0}.sq{min-width:64px;padding:0 10px}
+.ctl5 input{min-height:44px;width:120px;font-size:18px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.mag{display:block;width:100%;max-width:600px;height:auto;background:#fff;border-radius:10px;margin:8px 0;border:1.5px solid var(--line)}
+.steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);font-size:15px;color:var(--mute)}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);font-weight:700}
+.steps li.on{border-color:var(--pri);background:var(--pri-soft);color:var(--ink);font-weight:700}.steps li.on::before{background:var(--pri);color:var(--pri-ink)}
+.steps li.ok{color:var(--ok)}.steps li.ok::before{content:"✓";background:var(--ok-soft)}
+.dt{width:100%;border-collapse:collapse;font-size:15px}
+.dt th,.dt td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+.dt thead th{background:var(--soft);font-size:14px}.dt td.n,.dt th.n{text-align:right;font-variant-numeric:tabular-nums}
+.dt tr.c0{background:var(--pri-soft)}.dt td.now{outline:2px solid var(--pink);outline-offset:-3px}
+.dt input{width:76px;min-height:38px;font-size:16px;text-align:right;padding:0 6px;border-radius:8px;border:1.5px solid var(--line);background:var(--card)}
+.bx.c{border:1.5px solid var(--line);background:var(--card)}
+.ct{display:block;margin-bottom:6px}.cl{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}
+.cl li{padding:5px 8px;border-radius:8px;border:1.5px solid transparent}.cl li::before{content:"○ ";color:var(--mute)}
+.cl li.ok::before{content:"✓ ";color:var(--ok);font-weight:900}.cl li.on{border-color:var(--pri);background:var(--pri-soft)}
+.tag{font-size:12px;padding:1px 6px;border-radius:6px;background:var(--pink);color:#fff}
+.fig6{margin-top:12px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}.fig6 svg{display:block;width:100%;height:auto}
+.concl{border:1.5px solid var(--ink);border-radius:14px;padding:4px 16px}.concl p{margin:0;padding:10px 0;border-bottom:1px dashed var(--line);line-height:2.3}.concl p:last-child{border-bottom:0}
+.concl u{text-decoration-color:var(--pri);text-underline-offset:4px;font-weight:700}.concl select{min-height:40px;margin:0 2px}
+.rd{display:inline-flex;align-items:center;gap:6px;margin:0 4px;padding:2px 12px;min-height:40px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer}.rd input{width:18px;height:18px;accent-color:var(--pri)}
+.inp{min-height:44px;width:110px;font-size:16px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.paper{margin-top:8px;background:#fff;color:#111;border:1.5px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}aside.tip{position:static;order:-1}}
+@media(max-width:600px){.vt>tbody>tr{display:grid}.vt>tbody>tr>th{width:auto;text-align:start}.sent{font-size:16px}.slot{min-width:104px}}
+@media(prefers-reduced-motion:no-preference){.slot.full{animation:pop .25s ease}@keyframes pop{from{transform:scale(.9)}}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wang" viewBox="0 0 800 800"><defs>
+    <radialGradient id="wbg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFF6E5"/>
+      <stop offset="100%" stop-color="#FFD9B8"/>
+    </radialGradient>
+    <radialGradient id="wskin" cx="45%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#FFE3CC"/>
+      <stop offset="100%" stop-color="#F5C3A0"/>
+    </radialGradient>
+    <pattern id="wplaid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <rect width="44" height="44" fill="#2E3F78"/>
+      <rect x="0" y="20" width="44" height="3" fill="#5B74B8" opacity="0.8"/>
+      <rect x="20" y="0" width="3" height="44" fill="#5B74B8" opacity="0.8"/>
+      <rect x="0" y="34" width="44" height="1.5" fill="#4A61A0" opacity="0.6"/>
+      <rect x="34" y="0" width="1.5" height="44" fill="#4A61A0" opacity="0.6"/>
+    </pattern>
+    <clipPath id="wcirc"><circle cx="400" cy="400" r="380"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#wcirc)">
+    <rect width="800" height="800" fill="url(#wbg)"/>
+    <!-- sparkles -->
+    <g fill="#FFB347" opacity="0.7">
+      <path d="M120 200 l8 20 l20 8 l-20 8 l-8 20 l-8 -20 l-20 -8 l20 -8z"/>
+      <path d="M660 170 l6 15 l15 6 l-15 6 l-6 15 l-6 -15 l-15 -6 l15 -6z"/>
+      <path d="M680 470 l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5z"/>
+      <circle cx="140" cy="480" r="7"/><circle cx="610" cy="90" r="5"/>
+    </g>
+
+    <!-- body: blazer -->
+    <path d="M150 820 C160 700 230 640 330 620 L470 620 C570 640 640 700 650 820 Z" fill="url(#wplaid)" stroke="#1E2A55" stroke-width="6"/>
+    <!-- black shirt -->
+    <path d="M335 620 L465 620 L440 820 L360 820 Z" fill="#1C1C1E"/>
+    <!-- shirt collar -->
+    <path d="M345 612 L400 650 L380 690 Z" fill="#2A2A2D" stroke="#111" stroke-width="3"/>
+    <path d="M455 612 L400 650 L420 690 Z" fill="#2A2A2D" stroke="#111" stroke-width="3"/>
+    <circle cx="400" cy="705" r="6" fill="#55575E"/>
+    <circle cx="400" cy="760" r="6" fill="#55575E"/>
+    <!-- lapels -->
+    <path d="M330 620 L380 820 L300 820 L285 700 L320 690 Z" fill="url(#wplaid)" stroke="#1E2A55" stroke-width="5"/>
+    <path d="M470 620 L420 820 L500 820 L515 700 L480 690 Z" fill="url(#wplaid)" stroke="#1E2A55" stroke-width="5"/>
+    <!-- pocket square -->
+    <path d="M520 720 L575 712 L575 724 L522 732Z" fill="#8E86B5"/>
+
+    <!-- neck -->
+    <rect x="365" y="560" width="70" height="70" rx="20" fill="#F2BC98"/>
+
+    <!-- ears -->
+    <ellipse cx="208" cy="400" rx="34" ry="44" fill="#F5C3A0" stroke="#D99A78" stroke-width="4"/>
+    <ellipse cx="592" cy="400" rx="34" ry="44" fill="#F5C3A0" stroke="#D99A78" stroke-width="4"/>
+
+    <!-- face -->
+    <ellipse cx="400" cy="400" rx="195" ry="190" fill="url(#wskin)" stroke="#D99A78" stroke-width="5"/>
+
+    <!-- hair -->
+    <path d="M205 380
+             C190 250 260 150 380 140
+             C410 100 470 90 500 110
+             C480 120 470 135 468 150
+             C560 170 615 250 598 380
+             C585 330 565 290 540 270
+             C520 300 470 300 440 280
+             C430 300 380 305 350 290
+             C330 305 280 300 265 280
+             C240 300 215 340 205 380 Z"
+          fill="#1A1A1F" stroke="#0A0A0C" stroke-width="4" stroke-linejoin="round"/>
+    <!-- hair tuft & shine -->
+    <path d="M430 150 C440 100 480 80 520 85 C495 100 485 120 482 150 Z" fill="#1A1A1F"/>
+    <path d="M300 190 C340 165 390 160 430 168" stroke="#5A5F73" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- eyebrows -->
+    <path d="M285 340 Q325 322 360 338" stroke="#1A1A1F" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M440 338 Q475 322 515 340" stroke="#1A1A1F" stroke-width="10" fill="none" stroke-linecap="round"/>
+
+    <!-- smiling eyes -->
+    <path d="M290 395 Q322 360 355 395" stroke="#2B1D16" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M445 395 Q478 360 510 395" stroke="#2B1D16" stroke-width="10" fill="none" stroke-linecap="round"/>
+
+    <!-- blush -->
+    <ellipse cx="290" cy="455" rx="42" ry="24" fill="#FF8E8E" opacity="0.45"/>
+    <ellipse cx="510" cy="455" rx="42" ry="24" fill="#FF8E8E" opacity="0.45"/>
+
+    <!-- nose -->
+    <path d="M392 430 Q400 445 410 432" stroke="#D99A78" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+    <!-- big smile with teeth -->
+    <path d="M335 480 Q400 560 465 480 Z" fill="#8A2E2E" stroke="#5E1E1E" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M343 484 Q400 505 457 484 L452 494 Q400 512 348 494 Z" fill="#FFFFFF"/>
+    <path d="M372 510 Q400 524 428 510 Q400 500 372 510Z" fill="#E46A6A"/>
+  </g>
+  <circle cx="400" cy="400" r="380" fill="none" stroke="#2E3F78" stroke-width="12"/></symbol></svg>
+
+<div class="wrap">
+<header class="top">
+ <div><p class="kick">五、六年級自然・力與運動｜摩擦力探究</p><h1>互動式摩擦力模擬實驗室</h1></div>
+ <div class="hello">
+  <div class="ava"><svg><use href="#wang"/></svg></div>
+  <div><p><b>王老師碎碎念：</b>嗨！我會在每一個步驟旁邊陪你。跟著一到四，一步一步完成你的實驗設計吧！</p></div>
+ </div>
+</header>
+</div>
+
+<nav class="tabs" aria-label="實驗步驟"><div class="wrap" id="tabs">
+ <button class="tab" data-s="1">一 實驗目的</button><button class="tab" data-s="2">二 實驗假設</button>
+ <button class="tab" data-s="3">三 變因設計</button><button class="tab" data-s="4">四 測量工具</button>
+ <button class="tab" data-s="5">五 組裝與實驗</button><button class="tab" data-s="6">六 結果與結論</button><button class="tab" data-s="7">七 探究報告</button>
+</div></nav>
+
+<main class="wrap">
+<!-- 一 -->
+<section class="sec" id="s1">
+ <div class="card">
+  <h2><span class="no">一</span>實驗目的</h2>
+  <h3>1. 選一個句型</h3>
+  <div class="tpls">
+   <button class="tpl" data-t="0" aria-pressed="true"><b>句型一</b><span>探討＿＿對＿＿的影響？</span></button>
+   <button class="tpl" data-t="1" aria-pressed="false"><b>句型二</b><span>＿＿是否會對＿＿產生影響？</span></button>
+  </div>
+  <h3>2. 把詞卡拖進正確的空格 <span class="note">（也可以先點詞卡，它會跳進第一個空格；點空格可以拿回詞卡）</span></h3>
+  <div class="sent" id="sentp"></div>
+  <div class="pool" id="poolp"></div>
+  <div class="row"><button class="btn" id="chkP">檢查答案</button><button class="btn ghosty" id="clrP">清空重來</button></div>
+  <div class="fb" id="fbP"></div>
+  <h3>我的實驗目的</h3>
+  <div class="out" id="outP">完成上面的詞卡並檢查答對後，這裡會出現你的實驗目的。</div>
+ </div>
+ <aside class="tip">
+  <div class="who sm"><div class="ava"><svg><use href="#wang"/></svg></div><div><b>王老師碎碎念</b><span>教你寫實驗目的</span></div></div>
+  <div class="bx i">實驗目的是一個<em>問題</em>，要說清楚兩件事：你要<strong>改變什麼</strong>（操作變因），和你要<strong>觀察、測量什麼</strong>（應變變因）。</div>
+  <div class="bx t">從詞卡中找出「你要改變的」放第一格，「你要測量的」放第二格。小心，有些詞卡是陷阱喔！</div>
+  <div class="bx" id="d1"></div>
+ </aside>
+</section>
+
+<!-- 二 -->
+<section class="sec" id="s2">
+ <div class="card">
+  <h2><span class="no">二</span>實驗假設<small>（預測、我認為）</small></h2>
+  <h3>把詞卡拖進空格，要和你的實驗目的對得上 <span class="note">（也可以先點詞卡，再點空格）</span></h3>
+  <div class="sent" id="senth"></div>
+  <div class="pool" id="poolh"></div>
+  <div class="row"><button class="btn" id="chkH">檢查答案</button><button class="btn ghosty" id="clrH">清空重來</button></div>
+  <div class="fb" id="fbH"></div>
+  <h3>我的實驗假設</h3>
+  <div class="out" id="outH">完成上面的詞卡並檢查後，這裡會出現你的實驗假設。</div>
+ </div>
+ <aside class="tip">
+  <div class="who sm"><div class="ava"><svg><use href="#wang"/></svg></div><div><b>王老師碎碎念</b><span>教你寫實驗假設</span></div></div>
+  <div class="bx i">假設就是你的<em>預測</em>：做實驗前，先說「我認為會怎樣」。記住兩個口訣：<strong>選邊站</strong>（選一個答案，不要兩邊都猜）、<strong>肯定句</strong>（用「我認為……」說清楚）。</div>
+  <div class="bx t">用手摸摸看毛巾和塑膠板，哪一個比較粗糙？你覺得硬幣在哪一種上面會滑得比較遠？</div>
+  <div class="bx" id="d2"></div>
+ </aside>
+</section>
+
+<!-- 三 -->
+<section class="sec" id="s3">
+ <div class="card">
+  <h2><span class="no">三</span>變因設計</h2>
+  <table class="vt"><tbody>
+   <tr><th>操縱變因<br><span class="note">（操作變因）</span></th><td>
+    <h3>接觸面材質</h3>
+    <div class="grps" id="grps"></div>
+    <div class="leg" id="leg"></div>
+    <p class="note">把要比較的材質鋪在坡道底端的桌面上，每一種至少鋪 60 公分長，表面要平整、不要有皺摺。</p>
+   </td></tr>
+   <tr><th>應變變因</th><td>
+    <div class="deps" id="deps">
+     <button class="dep" data-d="d" aria-pressed="true">滑行距離<small>公分</small></button>
+     <button class="dep" data-d="t" aria-pressed="false">滑行時間<small>秒</small></button>
+     <button class="dep" data-d="v" aria-pressed="false">平均速度<small>公分/秒</small></button>
+    </div>
+    <p class="note">可以選一個或多個。平均速度＝滑行距離 ÷ 滑行時間。</p>
+   </td></tr>
+   <tr><th>控制變因</th><td>
+    <p class="note" style="margin-top:0">以下條件每一組都要保持一樣。設定好數值後，打勾表示「我會保持不變」。</p>
+    <ul class="chk" id="chk">
+     <li><label><input type="checkbox">坡道傾斜角度，設為 <select id="cAng"><option>15 度</option><option>20 度</option><option selected>30 度</option><option>45 度</option></select></label></li>
+     <li><label><input type="checkbox">滑下的重物，都用 <select id="cCoin"><option>台幣1元硬幣</option><option selected>台幣10元硬幣</option><option>台幣50元硬幣</option></select></label></li>
+     <li><label><input type="checkbox">重物數量，設為 <select id="cCnt"><option selected>1 個</option><option>2 個</option><option>3 個</option></select></label></li>
+     <li><label><input type="checkbox">坡道長度 25 公分（硬卡紙）</label></li>
+     <li><label><input type="checkbox">坡道表面都用同一塊硬卡紙</label></li>
+     <li><label><input type="checkbox">硬幣的起點，設為 <select id="cStart"><option selected>坡道最頂端（離底端 25 公分）</option><option>坡道中間（離底端 12 公分）</option></select></label></li>
+     <li><label><input type="checkbox">坡道和桌面的接縫用雙面膠黏平，鋪的材料平整、沒有皺摺</label></li>
+     <li><label><input type="checkbox">硬幣平放在坡道上滑下（不要立起來滾動）</label></li>
+     <li><label><input type="checkbox">放手方式一樣：輕輕放開，不推、不丟</label></li>
+     <li><label><input type="checkbox">量距離都從坡道底端量到硬幣停下的位置</label></li>
+    </ul>
+    <h3 style="margin-top:16px">我還想到的控制變因 <span class="note">（選填）</span></h3>
+    <textarea id="cMore" placeholder="例如：每次都由同一位同學放手和計時。"></textarea>
+   </td></tr>
+  </tbody></table>
+ </div>
+ <aside class="tip">
+  <div class="who sm"><div class="ava"><svg><use href="#wang"/></svg></div><div><b>王老師碎碎念</b><span>教你設計變因</span></div></div>
+  <div class="bx i"><em>對照組</em>是拿來比較的「標準組」，通常選最常見的情況；<em>實驗組</em>是改變了操作變因的組別（甲、乙、丙、丁）。每一組<strong>只有操作變因不一樣</strong>，其他條件都要一樣。</div>
+  <div class="bx t">實驗前先用手摸一摸這幾種材質，哪一種最光滑？哪一種最粗糙？</div>
+  <div class="bx" id="d3"></div>
+ </aside>
+</section>
+
+<!-- 四 -->
+<section class="sec" id="s4">
+ <div class="card">
+  <h2><span class="no">四</span>測量工具</h2>
+  <p class="note" style="margin-top:-6px">每一個要測量或設定的量，選出適合的工具和單位。表格會跟著「三、應變變因」的選擇改變。</p>
+  <table class="mt"><thead><tr><th>要測量或設定的量</th><th>工具</th><th>單位</th></tr></thead><tbody id="mt"></tbody></table>
+  <div class="row"><button class="btn" id="chkM">檢查答案</button></div>
+  <div class="fb" id="fbM"></div>
+ </div>
+ <aside class="tip">
+  <div class="who sm"><div class="ava"><svg><use href="#wang"/></svg></div><div><b>王老師碎碎念</b><span>教你選測量工具</span></div></div>
+  <div class="bx i">每一個要測量的量，都要配上<strong>適合的工具</strong>和<strong>正確的單位</strong>。</div>
+  <div class="bx t">量角器的中心要對準坡道底端，從桌面那一邊的 0 開始讀。捲尺也要從 0 開始量喔！</div>
+  <div class="bx" id="d4"></div>
+ </aside>
+</section>
+<!-- 五 -->
+<section class="sec" id="s5">
+ <div class="card">
+  <h2><span class="no">五</span>組裝實驗裝置與進行實驗</h2>
+  <h3>資料來源</h3>
+  <div class="seg" id="src5">
+   <button data-v="ideal" aria-pressed="true">電腦模擬・理想模型</button>
+   <button data-v="noise" aria-pressed="false">電腦模擬・加入誤差</button>
+   <button data-v="real" aria-pressed="false">輸入真實測量</button>
+  </div>
+  <p class="note" id="srcNote"></p>
+  <label class="reps">每組重複 <select id="reps5"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select> 次</label>
+  <div id="simArea">
+   <h3 id="stage5"></h3>
+   <div class="box"><b>器材盒</b> <span class="note">（拖曳到實驗裝置附近就會自動放好，也可以直接點一下器材）</span><div class="items" id="items"></div></div>
+   <div class="vbar"><div class="seg" id="vw5"><button data-v="3d" aria-pressed="true">立體平台</button><button data-v="2d" aria-pressed="false">側面圖</button></div>
+    <div class="cams" id="cams"><button data-c="0">斜角</button><button data-c="1">正側面</button><button data-c="2">俯視</button><button data-c="3">背面</button><button data-r="-1" aria-label="向左轉">⟲</button><button data-r="1" aria-label="向右轉">⟳</button></div></div>
+   <div class="fig3" id="fig3"><canvas id="cv3" data-z="any" aria-label="立體實驗平台，可拖曳旋轉"></canvas><span class="hint3">拖曳旋轉・滾輪縮放</span></div>
+   <div class="fig5" hidden><svg id="scene" viewBox="0 120 900 240" role="img" aria-label="實驗台：坡道、量角器與桌面"></svg></div>
+   <div class="row between"><div><b>量角器讀數：</b><span id="angR" class="big"></span></div><button class="btn ghosty" id="reset5">重新組裝</button></div>
+   <div id="ctl5" class="ctl5"></div>
+   <ol class="steps" id="steps5"></ol>
+  </div>
+  <h3>滑行距離（公分）</h3>
+  <div class="scroll"><table class="dt" id="dt5"></table></div>
+  <div class="row"><button class="btn ghosty" id="clr5">清除這個資料來源的數據</button></div>
+ </div>
+ <aside class="tip">
+  <div class="who sm"><div class="ava"><svg><use href="#wang"/></svg></div><div><b>王老師碎碎念</b><span>陪你做實驗</span></div></div>
+  <div class="bx c" id="cond5"></div>
+  <div class="bx i" id="i5"></div>
+  <div class="bx t" id="t5"></div>
+  <div class="bx" id="d5"></div>
+ </aside>
+</section>
+<!-- 六 -->
+<section class="sec" id="s6">
+ <div class="card">
+  <h2><span class="no">六</span>實驗結果與結論</h2>
+  <div class="seg" id="src6"></div>
+  <div class="fig6" id="fig6"></div>
+  <p class="note" id="cap6"></p>
+  <h3>討論 1：實驗數據量化分析</h3>
+  <div class="out" id="dis1"></div>
+  <h3>討論 2：實驗中的現象觀察說明</h3>
+  <textarea id="dis2" placeholder="除了數字，你還看到什麼？例如：硬幣在砂紙上很快就停下來；角度大時，硬幣滑到桌面會跳一下……"></textarea>
+  <h3>結論 <span class="note">（看著長條圖，照句型完成每一格）</span></h3>
+  <div class="concl">
+   <p>在影響【<u>接觸面材質對滑行距離</u>】的實驗中，</p>
+   <p>我認為【<u id="cHyp">＿＿</u>】，</p>
+   <p>實驗結果我發現【<select id="cFar" aria-label="滑行距離最遠的組別"></select>】的滑行距離最遠；<br>【<select id="cNear" aria-label="滑行距離最近的組別"></select>】的滑行距離最近；各組之間的差別【<select id="cDiff" aria-label="各組差別"><option value="">（選）</option><option>大</option><option>小</option></select>】，</p>
+   <p>所以，我認為【<u>接觸面材質</u>】<select id="cWill" aria-label="會或不會"><option value="">（選）</option><option>會</option><option>不會</option></select>影響【<u>滑行距離</u>】。</p>
+   <p>實驗結果跟我們的假設（預測）<label class="rd"><input type="radio" name="cMatch" value="相符">相符</label><label class="rd"><input type="radio" name="cMatch" value="不相符">不相符</label>。</p>
+  </div>
+  <div class="row"><button class="btn" id="chk6">檢查結論</button></div>
+  <div class="fb" id="fb6"></div>
+  <h3>誤差與反思 <span class="note">（選填）</span></h3>
+  <textarea id="refl" placeholder="可能造成誤差的原因、下次想怎麼改進……"></textarea>
+ </div>
+ <aside class="tip">
+  <div class="who sm"><div class="ava"><svg><use href="#wang"/></svg></div><div><b>王老師碎碎念</b><span>教你寫結果與結論</span></div></div>
+  <div class="bx i"><em>結論</em>就是用數據回答實驗目的。前兩格會自動帶入你的實驗目的和假設；後面的空格，請<strong>看著長條圖</strong>一格一格選。</div>
+  <div class="bx t">長條越高，代表硬幣滑得越遠。哪一組最高？哪一組最矮？差很多還是差一點點？</div>
+  <div class="bx" id="d6"></div>
+ </aside>
+</section>
+
+<!-- 七 -->
+<section class="sec" id="s7">
+ <div class="card">
+  <h2><span class="no">七</span>探究報告</h2>
+  <div class="row" style="margin-top:0"><span>我的報告單　第</span><select id="rGrp" aria-label="組別"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select><span>組　座號</span><input id="rNo" class="inp" type="number" min="1" max="60" inputmode="numeric" placeholder="例如 12" aria-label="座號"><span class="note">（只填組別和座號，不用輸入姓名）</span></div>
+  <div class="row"><button class="btn" id="cpH">複製表格（貼到 Word／Google 文件）</button><button class="btn ghosty" id="cpT">複製純文字</button></div>
+  <div class="fb" id="fb7"></div>
+  <div class="row"><span>報告格式</span><div class="seg" id="fmt7"><button data-v="t" aria-pressed="true">學習單表格</button><button data-v="e" aria-pressed="false">探究報告（短文）</button></div></div>
+  <h3 id="repT">報告預覽（依「科學探究學習單」格式）</h3>
+  <div class="paper" id="rep"></div>
+ </div>
+ <aside class="tip">
+  <div class="who sm"><div class="ava"><svg><use href="#wang"/></svg></div><div><b>王老師碎碎念</b><span>整理探究報告</span></div></div>
+  <div class="bx i">報告有兩種格式：<strong>學習單表格</strong>照「科學探究學習單」整理一到六；<strong>探究報告（短文）</strong>把你的探究過程寫成一篇報告。選好格式再按複製，貼到 Word 或 Google 文件。</div>
+  <div class="bx i">這是<em>你自己的</em>探究報告單：選好組別、填上座號就好。年、班和姓名請貼到文件後再自己寫，這個網頁不會收集姓名。</div>
+  <div class="bx" id="d7"></div>
+ </aside>
+</section>
+
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const POOL={p:['接觸面材質','滑行距離','坡道長度','硬幣的起點高度','平均速度','砂紙','碼表','30 度','捲尺','滑行時間','坡道傾斜角度','重物的重量','重物的底面積大小'],
+ h:['滑行距離','重物的底面積大小','快','平均速度','重物的重量','光滑','坡道傾斜角度','近','滑行時間','接觸面材質','粗糙','慢','遠','重']};
+const TOOLS=['砂紙','碼表','30 度','捲尺'],CTRL=['坡道長度','硬幣的起點高度','坡道傾斜角度','重物的重量','重物的底面積大小'];
+const MAT=['影印紙','塑膠板','木板','毛巾','砂紙'],MC={'影印紙':'#f7f7f2','塑膠板':'#7fbbea','木板':'#c8935a','毛巾':'#ee9ab2','砂紙':'#857a6c'};
+const GN=['對照組','實驗組 甲','實驗組 乙','實驗組 丙','實驗組 丁'];
+const MEAS={d:{n:'滑行距離',t:'捲尺',u:'公分'},t:{n:'滑行時間',t:'碼表',u:'秒'},v:{n:'平均速度',t:'計算（距離÷時間）',u:'公分/秒'},a:{n:'坡道傾斜角度（設定坡道）',t:'量角器',u:'度'}};
+const TOPT=['捲尺','碼表','量角器','電子秤','溫度計','計算（距離÷時間）'],UOPT=['公分','秒','度','公克','公分/秒','°C'];
+const S={tpl:0,p:[null,null],h:[null,null,null,null],done:{1:false,2:false,3:false,4:false},grp:[...MAT],dep:{d:true,t:false,v:false},m:{},shown4:false};
+const LAB={p:['操作變因','應變變因'],h:['操作變因','怎麼改變','應變變因','結果會怎樣']};
+
+const slot=(g,i)=>`<span class="sw"><small>${LAB[g][i]}</small><button class="slot ${S[g][i]?'full':''}" data-g="${g}" data-i="${i}" aria-label="${LAB[g][i]}空格">${S[g][i]?esc(S[g][i]):''}</button></span>`;
+const tx=t=>`<span>${t}</span>`;
+function renderPool(g){$('#pool'+g).innerHTML=POOL[g].map(w=>`<button class="wc ${S[g].includes(w)?'used':''}" data-g="${g}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}
+function renderP(){$('#sentp').innerHTML=S.tpl?slot('p',0)+tx('是否會對')+slot('p',1)+tx('產生影響？'):tx('探討')+slot('p',0)+tx('對')+slot('p',1)+tx('的影響？');renderPool('p')}
+function renderH(){$('#senth').innerHTML=tx('我認為')+slot('h',0)+tx('越')+slot('h',1)+tx('，')+slot('h',2)+tx('越')+slot('h',3)+tx('。');renderPool('h')}
+const render=g=>g==='p'?renderP():renderH();
+function fb(id,type,html){const e=$(id);e.className='fb '+type;e.innerHTML=html}
+function resetOut(g){if(g==='p'){S.done[1]=false;$('#outP').className='out';$('#outP').textContent='完成上面的詞卡並檢查答對後，這裡會出現你的實驗目的。';fb('#fbP','','')}
+ else{S.done[2]=false;$('#outH').className='out';$('#outH').textContent='完成上面的詞卡並檢查後，這裡會出現你的實驗假設。';fb('#fbH','','')}}
+function place(g,i,w){S[g]=S[g].map(x=>x===w?null:x);S[g][i]=w;resetOut(g);render(g);refresh()}
+function tapPlace(g,w){if(S[g].includes(w))return;const i=S[g].indexOf(null);
+ if(i<0){fb(g==='p'?'#fbP':'#fbH','warn','空格都放滿了。點一下空格，可以把詞卡拿回來。');return}place(g,i,w)}
+
+/* drag & tap */
+let dr=null;
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.wc,.it');if(!c||c.classList.contains('used')||e.button>0)return;
+ dr={c,g:c.dataset.g||'it',w:c.dataset.w,x:e.clientX,y:e.clientY,gh:null,hot:null};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+const rdist=(r,x,y)=>Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
+function nearSlot(x,y,g,T){let b=null,bd=T;for(const s of $$(`.slot[data-g="${g}"]`)){const d=rdist(s.getBoundingClientRect(),x,y);if(d<=bd){bd=d;b=s}}return b}
+function flashSnap(x,y){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const f=document.createElement('div');f.className='snap';f.style.left=x+'px';f.style.top=y+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),500)}
+document.addEventListener('pointermove',e=>{if(!dr)return;
+ if(!dr.gh){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<7)return;dr.gh=dr.c.cloneNode(true);dr.gh.classList.add('ghost');document.body.appendChild(dr.gh)}
+ dr.gh.style.left=e.clientX+'px';dr.gh.style.top=e.clientY+'px';
+ if(dr.g==='it'){const z=nearZone(e.clientX,e.clientY,dr.w,46);if(z){dr.gh.remove();const w=dr.w;dr=null;useItem(w,z);flashSnap(e.clientX,e.clientY)}return}
+ const t=nearSlot(e.clientX,e.clientY,dr.g,40);if(dr.hot&&dr.hot!==t)dr.hot.classList.remove('hot');
+ if(t){t.classList.add('hot');dr.hot=t}else dr.hot=null});
+const endDrag=e=>{if(!dr)return;const d=dr;dr=null;
+ if(d.g==='it'){if(d.gh){d.gh.remove();if(e.type==='pointerup'){const z=nearZone(e.clientX,e.clientY,d.w,90);if(z){useItem(d.w,z);flashSnap(e.clientX,e.clientY)}else{const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-z]');useItem(d.w,el?el.dataset.z:'none')}}}else if(e.type==='pointerup')useItem(d.w,null);return}
+ if(d.gh){d.gh.remove();if(d.hot)d.hot.classList.remove('hot');const t=e.type==='pointerup'?nearSlot(e.clientX,e.clientY,d.g,70):null;if(t)place(d.g,+t.dataset.i,d.w)}
+ else if(e.type==='pointerup')tapPlace(d.g,d.w)};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('click',e=>{const it=e.target.closest('.it');if(it&&e.detail===0)useItem(it.dataset.w,null);
+ const c=e.target.closest('.wc');if(c&&e.detail===0&&!c.classList.contains('used'))tapPlace(c.dataset.g,c.dataset.w);
+ const s=e.target.closest('.slot.full');if(s){const g=s.dataset.g;S[g][+s.dataset.i]=null;resetOut(g);render(g);refresh()}});
+
+/* 一 */
+$$('.tpl').forEach(b=>b.addEventListener('click',()=>{S.tpl=+b.dataset.t;$$('.tpl').forEach(x=>x.setAttribute('aria-pressed',x===b));resetOut('p');renderP();refresh()}));
+$('#clrP').addEventListener('click',()=>{S.p=[null,null];resetOut('p');renderP();refresh()});
+const why=w=>TOOLS.includes(w)?`「${esc(w)}」是器材或數值，不是變因喔。`:CTRL.includes(w)?`「${esc(w)}」是這次每一組都要保持一樣的條件（控制變因）。`:'';
+$('#chkP').addEventListener('click',()=>{const[a,b]=S.p;
+ if(!a||!b)return fb('#fbP','warn','兩個空格都要放進詞卡喔！');
+ if(a==='滑行距離'&&b==='接觸面材質')return fb('#fbP','warn','兩張詞卡放反了！第一格放「你要改變的」，第二格放「你要測量的結果」。');
+ if(a!=='接觸面材質')return fb('#fbP','warn',(why(a)||`「${esc(a)}」是做完實驗才量得到的結果，應該放在第二格。`)+' 想一想：這次每一組最主要的<b>不一樣</b>是什麼？');
+ if(b!=='滑行距離'){if(b==='滑行時間'||b==='平均速度')return fb('#fbP','warn',`「${esc(b)}」也可以測量，不過時間很短、不好用碼表按準。這次我們用捲尺量最準的那一個結果。`);
+  return fb('#fbP','warn',(why(b)||`「${esc(b)}」放在這裡不對喔。`)+' 第二格要放硬幣滑下來以後，你用捲尺量到的結果。')}
+ S.done[1]=true;const t=S.tpl?'接觸面材質是否會對滑行距離產生影響？':'探討接觸面材質對滑行距離的影響？';
+ fb('#fbP','ok','答對了！操作變因是「接觸面材質」，應變變因是「滑行距離」。');$('#outP').className='out fill';$('#outP').textContent=t;refresh()});
+
+/* 二 */
+$('#clrH').addEventListener('click',()=>{S.h=[null,null,null,null];resetOut('h');renderH();refresh()});
+$('#chkH').addEventListener('click',()=>{const[a,b,c,d]=S.h;
+ if(S.h.includes(null))return fb('#fbH','warn','四個空格都要放進詞卡喔！');
+ if(a==='滑行距離'&&c==='接觸面材質')return fb('#fbH','warn','順序反了！先寫「你改變的」（操作變因），再寫「會怎樣的結果」（應變變因）。');
+ if(a!=='接觸面材質')return fb('#fbH','warn','第一格要放實驗目的裡的<b>操作變因</b>，假設才會和目的對得上。');
+ if(!['光滑','粗糙'].includes(b))return fb('#fbH','warn',`接觸面材質不能用「${esc(b)}」來形容，要用「光滑」或「粗糙」。`);
+ if(c!=='滑行距離')return fb('#fbH','warn','第三格要放實驗目的裡的<b>應變變因</b>。');
+ if(!['遠','近'].includes(d))return fb('#fbH','warn',`滑行距離不能用「${esc(d)}」來形容，要用「遠」或「近」。`);
+ S.done[2]=true;fb('#fbH','ok','很好！這是一個「選邊站、肯定句」的假設。它是你的預測，做完實驗再來看看和結果相不相符。');
+ $('#outH').className='out fill';$('#outH').textContent=`我認為接觸面材質越${b}，滑行距離越${d}。`;refresh()});
+
+/* 三 */
+function renderG(){$('#grps').innerHTML=GN.map((n,i)=>`<label class="grp ${i?'':'ctrl'}" data-i="${i}"><span>${n}</span><select data-i="${i}" aria-label="${n}材質">${MAT.map(m=>`<option ${S.grp[i]===m?'selected':''}>${m}</option>`).join('')}</select></label>`).join('')}
+$('#leg').innerHTML=MAT.map(m=>`<span><i style="background:${MC[m]}"></i>${m}</span>`).join('');
+$('#grps').addEventListener('change',e=>{S.grp[+e.target.dataset.i]=e.target.value;refresh()});
+$('#deps').addEventListener('click',e=>{const b=e.target.closest('.dep');if(!b)return;S.dep[b.dataset.d]=!S.dep[b.dataset.d];b.setAttribute('aria-pressed',S.dep[b.dataset.d]);renderM();refresh()});
+$('#chk').addEventListener('change',refresh);
+
+/* 四 */
+const rows=()=>[...['d','t','v'].filter(k=>S.dep[k]),'a'];
+function renderM(){$('#mt').innerHTML=rows().map(k=>{const m=S.m[k]||{},q=MEAS[k];
+ const mk=(f,v)=>S.shown4&&v?(v===q[f]?'<span class="mk y">✓</span>':'<span class="mk n">✗</span>'):'';
+ return `<tr><td>${q.n}</td><td><select data-k="${k}" data-f="t" aria-label="${q.n}的工具"><option value="">（選）</option>${TOPT.map(o=>`<option ${m.t===o?'selected':''}>${o}</option>`).join('')}</select>${mk('t',m.t)}</td>
+ <td><select data-k="${k}" data-f="u" aria-label="${q.n}的單位"><option value="">（選）</option>${UOPT.map(o=>`<option ${m.u===o?'selected':''}>${o}</option>`).join('')}</select>${mk('u',m.u)}</td></tr>`}).join('')}
+$('#mt').addEventListener('change',e=>{const{k,f}=e.target.dataset;(S.m[k]=S.m[k]||{})[f]=e.target.value;S.shown4=false;fb('#fbM','','');renderM();refresh()});
+$('#chkM').addEventListener('click',()=>{S.shown4=true;renderM();const r=rows(),bad=r.filter(k=>{const m=S.m[k]||{};return m.t!==MEAS[k].t||m.u!==MEAS[k].u});
+ if(!bad.length)fb('#fbM','ok','全部正確！工具和單位都配對好了。');
+ else fb('#fbM','warn',`還有 ${bad.length} 個量的工具或單位不對（或還沒選）。看看打 ✗ 的地方，想一想要用什麼量、量出來的數字是什麼單位。`);refresh()});
+
+/* 狀態與提示 */
+function box(id,cls,html){const e=$(id);e.className='bx '+cls;e.innerHTML=html}
+function refresh(){
+ box('#d1',S.done[1]?'k':'w',S.done[1]?'完成！你的實驗目的寫好了，接著到「二、實驗假設」。':S.p.includes(null)?'':'兩格都放好了，按「檢查答案」看看吧！');
+ if(!S.done[1])box('#d2','w','先完成「一、實驗目的」的詞卡練習，假設要和實驗目的對得上喔。');
+ else box('#d2',S.done[2]?'k':'w',S.done[2]?'完成！記得你的預測，做完實驗再來比對。':'假設的第一格和第三格，要和實驗目的用一樣的詞。');
+ const iss=[],seen={};S.grp.forEach((m,i)=>(seen[m]=seen[m]||[]).push(i));
+ $$('.grp').forEach(g=>g.classList.toggle('dup',seen[S.grp[+g.dataset.i]].length>1));
+ Object.values(seen).filter(a=>a.length>1).forEach(a=>iss.push(`${a.map(i=>GN[i].replace('實驗組 ','')).join('和')}用了一樣的材質，每一組要不一樣才能比較。`));
+ if(!rows().some(k=>k!=='a'))iss.push('應變變因至少要選一個。');
+ const un=$$('#chk input:not(:checked)').length;if(un)iss.push(`控制變因還沒全部打勾，還有 ${un} 項要確認「我會保持不變」。`);
+ S.done[3]=!iss.length;box('#d3',S.done[3]?'k':'w',S.done[3]?'變因設計完成！只有接觸面材質不一樣，其他都一樣，這樣才是公平的實驗。':iss.join('<br>'));
+ const r=rows(),left=r.filter(k=>{const m=S.m[k]||{};return!m.t||!m.u}).length,ok=r.every(k=>{const m=S.m[k]||{};return m.t===MEAS[k].t&&m.u===MEAS[k].u});
+ S.done[4]=ok;box('#d4',ok?'k':'w',ok?'測量工具都選對了！第一階段的實驗設計完成囉。':left?`還有 ${left} 個量的工具或單位沒有選。`:'都選好了，按「檢查答案」看看對不對。');
+ $$('.tab[data-s]').forEach(t=>t.classList.toggle('done',!!S.done[t.dataset.s]))}
+
+/* 五 */
+const MU={'塑膠板':.12,'影印紙':.2,'木板':.3,'毛巾':.6,'砂紙':.75},DIA={'1元':2,'10元':2.6,'50元':2.8};
+const PX=6.6,X0=220,Y0=300,sv=$('#scene'),BC=['#e06b5b','#4f8fdc','#f2b233','#5db87a','#9a6fd1'];
+const F={src:'ideal',reps:3,ang:10,aOK:false,tape:false,mat:null,ruler:false,coins:0,rel:false,d:null,pos:null,anim:false,data:{ideal:[],noise:[],real:[]},clr:0};
+const C=()=>({ang:parseInt($('#cAng').value),coin:$('#cCoin').value.replace('台幣','').replace('硬幣',''),cnt:parseInt($('#cCnt').value),L:$('#cStart').selectedIndex?12:25,startT:$('#cStart').value});
+const cell=(g,t)=>(F.data[F.src][g]||[])[t];
+function nextCell(){for(let g=0;g<5;g++)for(let t=0;t<F.reps;t++)if(cell(g,t)==null)return{g,t};return null}
+const full=src=>[0,1,2,3,4].every(g=>Array.from({length:F.reps},(_,t)=>(F.data[src][g]||[])[t]).every(v=>v!=null));
+function cur5(){const n=nextCell();if(!n)return 0;const c=C();
+ if(!F.aOK||F.ang!==c.ang)return 1;if(!F.tape)return 2;if(F.mat!==S.grp[n.g])return 3;if(!F.ruler)return 4;if(F.coins<c.cnt)return 5;if(!F.rel)return 6;return 7}
+function dist(m){const c=C(),th=c.ang*Math.PI/180,a=Math.sin(th)-.3*Math.cos(th);if(a<=0)return 0;
+ let d=c.L*a*.8/MU[m];if(F.src==='noise'){const gs=(Math.random()+Math.random()+Math.random()-1.5)*2;d*=1+.07*gs}
+ return Math.max(0,Math.min(95,Math.round(d*10)/10))}
+function hint5(m,cls='w'){box('#d5',cls,m)}
+const ITEMS=[...MAT,'雙面膠','捲尺','1元','10元','50元'];
+const ICON={
+'塑膠板':'<rect x="5" y="12" width="38" height="24" rx="3" fill="#8cc4ee" stroke="#3a7fb8" stroke-width="1.5"/><path d="M9 32 L22 15 M15 33 L27 17" stroke="#fff" stroke-width="2.5" opacity=".7" stroke-linecap="round"/>',
+'影印紙':'<rect x="13" y="6" width="25" height="33" fill="#eef0f3" stroke="#9aa1ab"/><rect x="9" y="9" width="25" height="33" fill="#fff" stroke="#9aa1ab"/><path d="M13 16h17M13 21h17M13 26h17M13 31h11" stroke="#c5cbd3" stroke-width="1.5"/>',
+'木板':'<rect x="5" y="12" width="38" height="24" rx="2" fill="#c8935a" stroke="#8a5a2b" stroke-width="1.5"/><path d="M7 18 C17 15 27 21 41 17 M7 25 C15 23 29 28 41 24 M7 31 C19 29 25 33 41 31" stroke="#9c6a36" stroke-width="1.3" fill="none"/><ellipse cx="28" cy="24" rx="3" ry="1.6" fill="none" stroke="#8a5a2b"/>',
+'毛巾':'<rect x="7" y="8" width="34" height="28" rx="3" fill="#ee9ab2" stroke="#c45f80" stroke-width="1.5"/><rect x="7" y="27" width="34" height="4" fill="#fff" opacity=".75"/><path d="M10 36v5M14 36v5M18 36v5M22 36v5M26 36v5M30 36v5M34 36v5M38 36v5" stroke="#c45f80" stroke-width="1.5"/>',
+'砂紙':'<rect x="5" y="12" width="38" height="24" rx="2" fill="#8a7f70" stroke="#5b5245" stroke-width="1.5"/>'+Array.from({length:40},(_,i)=>`<circle cx="${8+(i*7.3)%33}" cy="${15+(i*5.1)%19}" r="${i%3?0.8:1.2}" fill="${i%2?'#b9ad9b':'#4d453a'}"/>`).join(''),
+'雙面膠':'<path d="M24 38 L44 38 L44 32 L30 32" fill="#f6efbf" stroke="#bfae4e" stroke-width="1.3"/><circle cx="20" cy="22" r="16" fill="#f6efbf" stroke="#bfae4e" stroke-width="1.5"/><circle cx="20" cy="22" r="11" fill="none" stroke="#e2d68a"/><circle cx="20" cy="22" r="7" fill="#fff" stroke="#bfae4e" stroke-width="1.5"/>',
+'捲尺':'<rect x="26" y="29" width="20" height="8" fill="#ffe680" stroke="#c9a10f"/><path d="M30 29v4M34 29v3M38 29v4M42 29v3" stroke="#333" stroke-width="1"/><rect x="3" y="7" width="29" height="31" rx="9" fill="#ffd54a" stroke="#b38a00" stroke-width="1.5"/><circle cx="17.5" cy="22.5" r="8" fill="#333"/><circle cx="17.5" cy="22.5" r="3" fill="#ffd54a"/><rect x="28" y="12" width="5" height="7" rx="1.5" fill="#d33"/>'};
+const CC={'1元':['#c98a52','#8a5523'],'10元':['#d5d8dd','#7d838c'],'50元':['#e8c45a','#9b7a17']};
+for(const k in CC){const[a,b]=CC[k];ICON[k]=`<circle cx="24" cy="25" r="18" fill="${b}"/><circle cx="24" cy="23" r="18" fill="${a}" stroke="${b}" stroke-width="1.5"/><circle cx="24" cy="23" r="13.5" fill="none" stroke="${b}" stroke-opacity=".55"/><text x="24" y="28.5" font-size="${k==='1元'?16:14}" font-weight="900" text-anchor="middle" fill="${b}" font-family="sans-serif">${k.replace('元','')}</text>`}
+$('#items').innerHTML=ITEMS.map(w=>`<button class="it" data-w="${w}" aria-label="${w}"><svg viewBox="0 0 48 48" aria-hidden="true">${ICON[w]}</svg>${w}${w.endsWith('元')?'硬幣':''}</button>`).join('');
+
+function draw(){const c=C(),a=F.ang*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),st=cur5(),tx=X0-25*PX*cs,ty=Y0-25*PX*sn,R=100;
+ let h=`<rect x="0" y="${Y0}" width="900" height="16" fill="#d9b68c"/><rect x="0" y="${Y0+16}" width="900" height="44" fill="#e8d3b5"/>`;
+ h+=`<path d="M${X0-R} ${Y0}A${R} ${R} 0 0 1 ${X0+R} ${Y0}Z" fill="#7fb2ff" fill-opacity=".16" stroke="#4a78d0"/>`;
+ for(let d=0;d<=180;d+=5){const r=d*Math.PI/180,l=d%15?6:13;h+=`<line x1="${X0-R*Math.cos(r)}" y1="${Y0-R*Math.sin(r)}" x2="${X0-(R-l)*Math.cos(r)}" y2="${Y0-(R-l)*Math.sin(r)}" stroke="#4a78d0" stroke-width="${d%15?1:1.6}"/>`}
+ for(const d of [0,15,30,45,60,75,90]){const r=d*Math.PI/180;h+=`<text x="${X0-(R-24)*Math.cos(r)}" y="${Y0-(R-24)*Math.sin(r)+4}" font-size="11" fill="#2f5bb5" text-anchor="middle">${d}</text>`}
+ h+=`<circle cx="${X0}" cy="${Y0}" r="3" fill="#2f5bb5"/>`;
+ {const hb=24*PX*sn,xe=X0-24*PX*cs;let y=0,i=0;while(y<hb-.5){const bh=Math.min(21,hb-y);h+=`<rect x="${xe-50}" y="${Y0-y-bh}" width="50" height="${bh}" rx="3" fill="${BC[i%5]}" stroke="#0003"/>`;y+=bh;i++}}
+ h+=`<line x1="${X0}" y1="${Y0}" x2="${tx}" y2="${ty}" stroke="#b59b72" stroke-width="7" stroke-linecap="round"/>`;
+ for(let k=0;k<=25;k+=5){const px=X0-k*PX*cs,py=Y0-k*PX*sn;h+=`<line x1="${px}" y1="${py}" x2="${px+6*sn}" y2="${py+6*cs}" stroke="#333" stroke-width="1.4"/>`;if(k%10===0||k===25)h+=`<text x="${px+16*sn}" y="${py+16*cs+4}" font-size="11" text-anchor="middle" fill="#333">${k}</text>`}
+ {const px=X0-c.L*PX*cs,py=Y0-c.L*PX*sn;h+=`<line x1="${px-8*sn}" y1="${py-8*cs}" x2="${px+8*sn}" y2="${py+8*cs}" stroke="#16a34a" stroke-width="3"/><text x="${px-14*sn}" y="${py-14*cs}" font-size="12" text-anchor="middle" fill="#16a34a" font-weight="700">起點</text>`}
+ if(F.tape)h+=`<rect x="${X0-10}" y="${Y0-4}" width="20" height="5" fill="#f1e7a6" stroke="#bfae4e"/>`;
+ if(F.mat)h+=`<rect x="${X0}" y="${Y0-6}" width="${60*PX}" height="6" fill="${MC[F.mat]}" stroke="#0004"/><text x="${X0+30*PX}" y="${Y0-12}" font-size="13" text-anchor="middle" fill="#555">${F.mat}</text>`;
+ if(F.ruler){h+=`<rect x="${X0}" y="${Y0+2}" width="${100*PX}" height="13" fill="#ffd54a" stroke="#c9a10f"/>`;
+  for(let i=0;i<=100;i++)h+=`<line x1="${X0+i*PX}" y1="${Y0+2}" x2="${X0+i*PX}" y2="${Y0+2+(i%10?4:(9))}" stroke="#333" stroke-width="${i%10?.6:1.3}"/>`+(i%10?'':`<text x="${X0+i*PX}" y="${Y0+32}" font-size="12" text-anchor="middle" fill="#333">${i}</text>`)}
+ const w=DIA[c.coin]*PX,n=F.pos?c.cnt:F.coins,stack=k=>Array.from({length:k},(_,j)=>`<rect x="${-w/2}" y="${-7-j*4}" width="${w}" height="4" rx="1.5" fill="${CC[c.coin][0]}" stroke="${CC[c.coin][1]}"/>`).join('');
+ const onRamp=s=>`<g transform="translate(${X0-s*PX*cs} ${Y0-s*PX*sn}) rotate(${F.ang})">${stack(n)}</g>`;
+ if(F.pos)h+=F.pos.s!=null?onRamp(F.pos.s):`<g transform="translate(${X0+F.pos.x*PX+w/2} ${Y0-(F.mat?4:0)})">${stack(n)}</g>`;
+ else if(F.coins)h+=onRamp(c.L);
+ if(F.pos&&F.pos.x!=null&&(!F.anim||F.run&&F.run.stop))h+=`<line x1="${X0+F.d*PX}" y1="${Y0-30}" x2="${X0+F.d*PX}" y2="${Y0+16}" stroke="#de4f85" stroke-width="2" stroke-dasharray="4 3"/>`;
+ const Z=(z,x,y,ww,hh)=>`<rect class="zone" data-z="${z}" x="${x}" y="${y}" width="${ww}" height="${hh}" rx="6" fill="rgba(36,83,214,.1)" stroke="#2453d6" stroke-width="2" stroke-dasharray="6 4"/>`;
+ if(st===2)h+=Z('seam',X0-20,Y0-18,40,26);
+ if(st===3||st===4)h+=Z('table',X0,Y0-34,st===3?60*PX:100*PX,st===3?36:52);
+ if(st===5)h+=Z('start',X0-c.L*PX*cs-28,Y0-c.L*PX*sn-30,56,44);
+ if(!F.aOK||F.ang!==c.ang)h+=`<circle data-h="1" cx="${tx}" cy="${ty}" r="14" fill="#de4f85" stroke="#fff" stroke-width="3" style="cursor:grab"/><text x="${tx}" y="${ty-22}" font-size="13" text-anchor="middle" fill="#de4f85" font-weight="700">拖我</text>`;
+ h+=`<text x="14" y="146" font-size="16" font-weight="700" fill="#2453d6">坡道角度 ${F.ang}°</text>`;
+ sv.innerHTML=h;render3()}
+
+let ad=false;
+const svgPt=e=>{const r=sv.getBoundingClientRect();return{x:(e.clientX-r.left)*900/r.width,y:120+(e.clientY-r.top)*240/r.height}};
+sv.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-h]')||F.anim)return;ad=true;try{sv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+sv.addEventListener('pointermove',e=>{if(!ad)return;const p=svgPt(e),a=Math.atan2(Y0-p.y,X0-p.x)*180/Math.PI;F.ang=Math.max(0,Math.min(60,Math.round(a)));F.aOK=false;upd5()});
+const stopA=()=>{ad=false};sv.addEventListener('pointerup',stopA);sv.addEventListener('pointercancel',stopA);
+
+function useItem(w,z){if(F.src==='real'||F.anim)return;const st=cur5(),c=C(),n=nextCell();
+ if(!n)return hint5('所有組別都做完了！可以到「六、結果與結論」看結果。','k');
+ const kind=MAT.includes(w)?3:w==='雙面膠'?2:w==='捲尺'?4:5,zone={2:'seam',3:'table',4:'table',5:'start'}[kind];
+ if(kind!==st)return hint5(kind<st?`「${w}」已經放好了，現在請做第 ${st} 步。`:`先完成第 ${st} 步，再放「${w}」喔。`);
+ if(z&&z!=='any'&&z!==zone)return hint5('放的位置不對，請拖到實驗台上閃爍的虛線框裡。');
+ if(kind===3){if(w!==S.grp[n.g])return hint5(`${GN[n.g]}要用「${S.grp[n.g]}」，看看右邊的變因條件。`);F.mat=w}
+ if(kind===2)F.tape=true;if(kind===4)F.ruler=true;
+ if(kind===5){if(w!==c.coin)return hint5(`這次的重物是「${c.coin}硬幣」，不能換別的硬幣（重物是控制變因）。`);F.coins++}
+ hint5('');upd5()}
+
+function animate(done){const c=C(),d=F.d;
+ if(rm||d===0){F.pos=d>0?{x:d}:{s:c.L};done();return}
+ const t1=700,t2=600+d*25,t0=performance.now();
+ const step=now=>{const t=now-t0;
+  if(t<t1){const u=t/t1;F.pos={s:c.L*(1-u*u)}}
+  else if(t<t1+t2){const u=(t-t1)/t2;F.pos={x:d*(1-(1-u)**2)}}
+  else{F.pos={x:d};done();return}
+  draw();requestAnimationFrame(step)};
+ requestAnimationFrame(step)}
+function mag(){const d=F.d,w=DIA[C().coin],lo=Math.max(0,Math.floor(d)-5);let h=`<rect x="0" y="40" width="600" height="40" fill="#ffd54a"/>`;
+ for(let mm=lo*10;mm<=(lo+12)*10;mm++){const x=(mm/10-lo)*50;h+=`<line x1="${x}" y1="40" x2="${x}" y2="${40+(mm%10?(mm%5?9:15):22)}" stroke="#333" stroke-width="${mm%10?1:2}"/>`;if(!(mm%10))h+=`<text x="${x+3}" y="77" font-size="14" fill="#333">${mm/10}</text>`}
+ const cx=(d-lo)*50,cc=CC[C().coin];h+=`<rect x="${cx}" y="22" width="${w*50}" height="16" rx="4" fill="${cc[0]}" stroke="${cc[1]}"/><line x1="${cx}" y1="12" x2="${cx}" y2="86" stroke="#de4f85" stroke-width="2" stroke-dasharray="4 3"/><text x="${cx+w*25}" y="16" font-size="12" text-anchor="middle" fill="#8d6d1c">硬幣</text>`;
+ return `<svg viewBox="0 0 600 90" class="mag" role="img" aria-label="捲尺放大鏡">${h}</svg>`}
+function runGroup(){const g0=nextCell().g,mat=S.grp[g0],res=[];F.anim=true;
+ const one=()=>{const n=nextCell();
+  if(!n||n.g!==g0){F.anim=false;F.run=null;F.coins=0;F.rel=false;F.d=null;F.pos=null;upd5();const nx=nextCell();
+   hint5(`${GN[g0]}（${mat}）自動做了 ${res.length} 次：${res.map(f1).join('、')} 公分，平均 ${f1(mean(res))} 公分。`+(nx?`接著換${GN[nx.g]}：把材質換成「${S.grp[nx.g]}」，再放硬幣、放手。`:'全部組別都做完了！到「六、結果與結論」看結果。'),'k');return}
+  F.run={g:g0,t:n.t,stop:false};F.d=dist(mat);F.rel=true;F.pos={s:C().L};upd5();
+  setTimeout(()=>animate(()=>{(F.data[F.src][g0]=F.data[F.src][g0]||[])[n.t]=F.d;res.push(F.d);F.run.stop=true;upd5();setTimeout(one,rm?500:1000)}),rm?60:350)};
+ one()}
+function record(){const v=parseFloat($('#rd5').value);if(isNaN(v))return hint5('請輸入你讀到的數字。');
+ if(Math.abs(v-F.d)>0.3)return hint5(F.d===0?'硬幣沒有滑下坡道，滑行距離是 0 公分。':'再看仔細一點：放大鏡裡每一小格是 1 毫米（0.1 公分），讀硬幣靠近坡道那一邊（粉紅虛線）。');
+ const n=nextCell(),val=Math.round(v*10)/10;(F.data[F.src][n.g]=F.data[F.src][n.g]||[])[n.t]=val;
+ F.coins=0;F.rel=false;F.d=null;F.pos=null;upd5();hint5(`記錄好了！${GN[n.g]}第 ${n.t+1} 次：${val} 公分。`+(nextCell()?'':' 全部做完囉！'),'k')}
+$('#ctl5').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||F.anim)return;const c=C();
+ if(b.dataset.a){F.ang=Math.max(0,Math.min(60,F.ang+ +b.dataset.a));F.aOK=false;upd5()}
+ if(b.id==='aok'){if(F.ang===c.ang){F.aOK=true;hint5('');upd5()}else hint5(`量角器讀數是 ${F.ang}°，要設成 ${c.ang}° 喔。`)}
+ if(b.dataset.r){if(b.dataset.r!=='ok')return hint5('用力推或往下丟，每次的力量都不一樣，就不是公平的實驗了。放手方式也是控制變因，要「輕輕放開」。');
+  hint5('');runGroup()}
+ if(b.id==='rec5')record()});
+$('#ctl5').addEventListener('keydown',e=>{if(e.target.id==='rd5'&&e.key==='Enter')record()});
+
+function renderDT(){const n=nextCell(),real=F.src==='real',rg=Array.from({length:F.reps},(_,t)=>t);
+ let h=`<thead><tr><th>組別</th><th>接觸面材質</th>${rg.map(t=>`<th class="n">第 ${t+1} 次</th>`).join('')}<th class="n">平均</th></tr></thead><tbody>`;
+ GN.forEach((g,i)=>{h+=`<tr class="${i?'':'c0'}"><th>${g.replace('實驗組 ','')}</th><td>${S.grp[i]}</td>${rg.map(t=>{const v=cell(i,t);
+  return real?`<td class="n"><input type="number" step="0.1" min="0" inputmode="decimal" data-g="${i}" data-t="${t}" value="${v??''}" aria-label="${g}第${t+1}次"></td>`
+  :`<td class="n ${!real&&n&&n.g===i&&n.t===t?'now':''}">${v==null?'':f1(v)}</td>`}).join('')}<td class="n" id="av${i}">${avg(i)}</td></tr>`});
+ $('#dt5').innerHTML=h+'</tbody>'}
+function avg(i){const r=Array.from({length:F.reps},(_,t)=>cell(i,t));return r.every(v=>v!=null)?(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1):'—'}
+$('#dt5').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='INPUT')return;const v=parseFloat(t.value),a=F.data.real[+t.dataset.g]=F.data.real[+t.dataset.g]||[];
+ a[+t.dataset.t]=isNaN(v)||v<0?undefined:v;$('#av'+t.dataset.g).textContent=avg(+t.dataset.g);tabs5()});
+
+const ANG='<button class="btn ghosty sq" data-a="-5" aria-label="角度減 5 度">−5°</button><button class="btn ghosty sq" data-a="-1" aria-label="角度減 1 度">−1°</button><button class="btn ghosty sq" data-a="1" aria-label="角度加 1 度">＋1°</button><button class="btn ghosty sq" data-a="5" aria-label="角度加 5 度">＋5°</button><button class="btn" id="aok">角度設好了</button>';
+const NOTE={ideal:'理想模型：沒有手抖、沒有量錯、表面完全均勻。同樣的條件，每次結果都一樣。',noise:'加入誤差：模擬真實實驗，每次結果會有一點點不同，所以要多做幾次再取平均。',real:'輸入真實測量：用真的器材照著同樣的步驟做實驗，把捲尺讀數直接填進下面的表格。'};
+const T5={1:'量角器的中心要對準坡道底端，從桌面那一邊的 0 開始讀。',2:'接縫如果翹起來，硬幣會卡住或彈跳，這樣每一組就不公平了。',3:'只有「接觸面材質」這個操作變因可以換，其他東西都不要動喔！',4:'捲尺的 0 要對齊坡道底端，每次量的起點才會一樣。',5:'硬幣要平放，而且每次都從同一個起點出發。',6:'如果有時候用力推、有時候輕輕放，滑行距離會受到什麼影響？',7:'電腦會自動讀捲尺並記錄。看看放大鏡：讀數要讀硬幣靠近坡道的那一邊（粉紅虛線）。',0:'看看表格：哪一種材質滑最遠？哪一種最近？'};
+function tabs5(){S.done[5]=['ideal','noise','real'].some(full);$$('.tab[data-s]').forEach(t=>t.classList.toggle('done',!!S.done[t.dataset.s]))}
+function upd5(){const real=F.src==='real',c=C(),n=nextCell(),st=cur5(),G=n||{g:4,t:F.reps-1};
+ $('#simArea').hidden=real;$('#srcNote').textContent=NOTE[F.src];
+ if(!real){draw();$('#angR').textContent=F.ang+'°';
+  $('#stage5').textContent=!n?'全部組別都做完了':n.g===0&&n.t===0?'第一階段：照著步驟組裝對照組的實驗裝置':`第二階段：${GN[n.g]}　第 ${n.t+1} 次`;
+  const S7=[`拖曳坡道頂端的圓點，用量角器把坡道架成 <b>${c.ang} 度</b>，再按「角度設好了」`,'把器材盒裡的<b>雙面膠</b>拖到坡道底端的接縫',`把要用的材質（<b>${S.grp[G.g]}</b>）從器材盒拖到坡道底端的桌面上`,'把<b>捲尺</b>拖到桌面上，0 要對齊坡道底端',`把 <b>${c.cnt} 個${c.coin}硬幣</b>拖到坡道上的起點`,`放手！選一個正確的放手方式（電腦會自動做 ${F.reps} 次）`,`自動判讀捲尺讀數，把 ${F.reps} 次結果填進表格`];
+  $('#steps5').innerHTML=S7.map((s,i)=>`<li class="${st===i+1?'on':(!st||i+1<st)?'ok':''}"><span>${s}</span></li>`).join('');
+  let k='';
+  if(F.anim&&F.run)k=`<p><b>自動實驗中：${GN[F.run.g]}（${S.grp[F.run.g]}）　第 ${F.run.t+1} / ${F.reps} 次</b></p>`+(F.run.stop?(F.d===0?'<p>硬幣沒有滑下來，記錄 0 公分。</p>':`${mag()}<p>自動判讀：<b>${f1(F.d)} 公分</b>　✓ 已記錄</p>`):'<p style="margin-top:6px">硬幣滑行中……</p>');
+  else if(F.anim)k='<p>硬幣滑行中……</p>';
+  else if(st===1&&V.mode==='3d')k='<p style="margin-bottom:8px">用按鈕調整坡道角度（墊高的書會跟著變），看量角器讀數。切到「側面圖」也可以直接拖坡道頂端。</p><div class="row">'+ANG+'</div>';
+  else if(st===0)k=`<p><b>全部 5 組、每組 ${F.reps} 次都做完了！</b>到「六、結果與結論」看看結果，或換一個資料來源再做一次。</p>`;
+  else if(st===1)k='<div class="row">'+ANG+'</div>';
+  else if(st===6)k='<p style="margin-bottom:8px"><b>要怎麼放手？</b></p><div class="row"><button class="btn ghosty" data-r="push">用力往下推</button><button class="btn ghosty" data-r="ok">輕輕放開</button><button class="btn ghosty" data-r="drop">從上面丟下去</button></div>';
+  else if(st===7)k=(F.d===0?'<p><b>硬幣沒有滑下來！</b>角度太小，摩擦力把硬幣擋住了。滑行距離請填 0。</p>':`<p><b>放大鏡：</b>粉紅虛線是硬幣靠近坡道的那一邊。</p>${mag()}`)+'<div class="row"><label>我讀到 <input id="rd5" type="number" step="0.1" min="0" inputmode="decimal"> 公分</label><button class="btn" id="rec5">記錄</button></div>';
+  else k='<p>把器材盒裡的器材拖向閃爍的虛線框，<b>靠近時會自動放好</b>；也可以直接點一下器材。</p>';
+  const ctl=$('#ctl5');if(ctl.dataset.k!==k){ctl.innerHTML=k;ctl.dataset.k=k}}
+ const ok=b=>b?'ok':'',on=b=>b?'on':'';
+ box('#cond5','c',`<b class="ct">現在組裝：${GN[G.g]}（第 ${G.t+1} 次）</b><ul class="cl">
+  <li class="${on(st===3)} ${ok(F.mat===S.grp[G.g])}">接觸面材質：<b>${S.grp[G.g]}</b> <span class="tag">操作變因</span></li>
+  <li class="${on(st===1)} ${ok(F.aOK&&F.ang===c.ang)}">坡道角度：<b>${c.ang} 度</b></li>
+  <li class="${on(st===5)} ${ok(F.coins>=c.cnt)}">硬幣：<b>${c.coin}硬幣</b></li>
+  <li class="${on(st===5)} ${ok(F.coins>=c.cnt)}">硬幣個數：<b>${c.cnt} 個</b></li>
+  <li class="${on(st===5)} ${ok(F.coins>=c.cnt)}">起點位置：<b>${c.startT}</b></li></ul>
+  <span class="note">操作變因「接觸面材質」各組：${GN.map((g,i)=>g.replace('實驗組 ','')+' '+S.grp[i]).join('、')}<br>應變變因：滑行距離</span>`);
+ box('#i5','i',real?'用真實器材照著「三、變因設計」做實驗，每一組做一樣多次，把讀數填進表格。':n&&n.g===0&&n.t===0?'<em>第一階段：動手組裝。</em>照著步驟，把器材盒裡的器材拖到實驗台上，組出和「三、變因設計」<strong>對照組</strong>一樣的裝置。':'裝置已經組好了！之後每一組<strong>只換接觸面材質</strong>，其他都不動，再放硬幣、放手、讀數。');
+ box('#t5','t',real?'讀數讀到 0.1 公分；如果某一次結果特別怪，想想是不是哪裡沒有保持一樣。':T5[st]);
+ renderDT();tabs5()}
+
+$('#src5').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||F.anim)return;F.src=b.dataset.v;$$('#src5 button').forEach(x=>x.setAttribute('aria-pressed',x===b));F.coins=0;F.rel=false;F.d=null;F.pos=null;hint5('');upd5()});
+$('#reps5').addEventListener('change',e=>{F.reps=+e.target.value;upd5()});
+$('#reset5').addEventListener('click',()=>{if(F.anim)return;Object.assign(F,{ang:10,aOK:false,tape:false,mat:null,ruler:false,coins:0,rel:false,d:null,pos:null});hint5('');upd5()});
+$('#clr5').addEventListener('click',e=>{const b=e.target;if(F.anim)return;if(!F.clr){F.clr=1;b.textContent='再按一次，確定清除';setTimeout(()=>{F.clr=0;b.textContent='清除這個資料來源的數據'},3000);return}
+ F.clr=0;b.textContent='清除這個資料來源的數據';F.data[F.src]=[];F.coins=0;F.rel=false;F.d=null;F.pos=null;hint5('');upd5()});
+$('#s3').addEventListener('change',()=>{if(!F.anim)upd5()});
+
+/* 立體平台（自製 3D，不需外部程式庫） */
+const cv=$('#cv3'),g3=cv.getContext('2d');
+const VIEWS=[{yaw:-.45,pitch:.38,dist:132},{yaw:0,pitch:.06,dist:118},{yaw:0,pitch:1.4,dist:140},{yaw:2.6,pitch:.38,dist:118}];
+const V={...VIEWS[0],tg:[28,4,2],mode:'3d'};let FL=1,Fc=[];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
+ dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>mul(a,1/Math.hypot(...a));
+const LT=nrm([-.35,.85,.5]);
+const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16);return `rgb(${[(n>>16)&255,(n>>8)&255,n&255].map(c=>Math.round(Math.min(255,c*k))).join(',')})`};
+function bx3(p0,u,v,w,col,o={}){const P=(a,b,c)=>add(add(add(p0,mul(u,a)),mul(v,b)),mul(w,c)),ctr=P(.5,.5,.5);
+ [[P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0)],[P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1)],[P(0,0,0),P(1,0,0),P(1,0,1),P(0,0,1)],[P(0,1,0),P(1,1,0),P(1,1,1),P(0,1,1)],[P(0,0,0),P(0,1,0),P(0,1,1),P(0,0,1)],[P(1,0,0),P(1,1,0),P(1,1,1),P(1,0,1)]]
+ .forEach((pts,i)=>Fc.push({pts,col,n:nrm(sub(mul(pts.reduce(add),.25),ctr)),deco:o.deco&&o.deco[i],bias:o.bias||0}))}
+const aabb=(x0,y0,z0,x1,y1,z1,col,o)=>bx3([x0,y0,z0],[x1-x0,0,0],[0,0,z1-z0],[0,y1-y0,0],col,o);
+function cyl(base,ax,r,h,col){const a=nrm(cross(ax,Math.abs(ax[1])>.9?[1,0,0]:[0,1,0])),b=cross(ax,a),N=18,ring=k=>{const t=k/N*Math.PI*2;return add(base,add(mul(a,r*Math.cos(t)),mul(b,r*Math.sin(t))))};
+ const bot=[],top=[];for(let k=0;k<N;k++){bot.push(ring(k));top.push(add(ring(k),mul(ax,h)))}
+ Fc.push({pts:top,col,n:ax,bias:-1e4-1,line:CC[C().coin][1]},{pts:bot,col,n:mul(ax,-1),bias:-1e4});
+ for(let k=0;k<N;k++){const k2=(k+1)%N;Fc.push({pts:[bot[k],bot[k2],top[k2],top[k]],col:CC[C().coin][1],n:nrm(sub(ring(k+.5),base)),bias:-1e4,noline:1})}}
+const L3=(pr,a,b,col,lw)=>{const A=pr(a),B=pr(b);if(A[2]<1||B[2]<1)return;g3.beginPath();g3.moveTo(A[0],A[1]);g3.lineTo(B[0],B[1]);g3.strokeStyle=col;g3.lineWidth=lw*(devicePixelRatio||1);g3.stroke()};
+const T3=(pr,p,t,col,cm,bold)=>{const A=pr(p);if(A[2]<1)return;const d=devicePixelRatio||1,fs=Math.max(10*d,Math.min(26*d,cm*FL/A[2]));
+ g3.font=`${bold?700:500} ${fs}px "Noto Sans TC",sans-serif`;g3.textAlign='center';g3.textBaseline='middle';g3.fillStyle=col;g3.fillText(t,A[0],A[1])};
+function build(){Fc=[];const c=C(),a=F.ang*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),dir=[-cs,sn,0],n=[sn,cs,0],st=cur5(),real=F.src==='real';
+ const RS=(s,z,o=.42)=>add(add(mul(dir,s),mul(n,o)),[0,0,z]);
+ const Hb=24*sn,xe=-24*cs;let y=0,i=0;while(y<Hb-.05){const h=Math.min(3,Hb-y);aabb(xe-12,y,-8,xe,y+h,8,BC[i%5]);y+=h;i++}
+ bx3([0,0,-5],mul(dir,27),[0,0,10],mul(n,.4),'#d8c6a2',{bias:-500,deco:{1:pr=>{
+  for(let k=0;k<=25;k++)L3(pr,RS(k,-5),RS(k,k%5?-4.2:-3.2),'#333',k%5?.6:1.2);
+  for(const k of[0,10,20,25])T3(pr,RS(k,-2),String(k),'#222',1.3,1);
+  L3(pr,RS(c.L,-5),RS(c.L,5),'#16a34a',3);T3(pr,RS(c.L+1.6,0),'起點線','#16a34a',1.3,1);T3(pr,RS(13,2.6),'硬紙板（cm）','#c0392b',1.2,1)}}});
+ if(F.tape&&!real)aabb(-1.2,0,-5,1.2,.18,5,'#f1e7a6',{bias:5e3});
+ if(F.mat&&!real)aabb(0,0,-6,60,.5,6,MC[F.mat],{bias:5e3,deco:{1:pr=>T3(pr,[30,.5,0],F.mat,'#333',1.8,1)}});
+ if(F.ruler&&!real)aabb(0,0,7,100,.12,10,'#ffd54a',{bias:5e3,deco:{1:pr=>{for(let k=0;k<=100;k++)L3(pr,[k,.12,7],[k,.12,7+(k%10?(k%5?.7:1.1):1.6)],'#333',k%10?.6:1.2);for(let k=0;k<=100;k+=10)T3(pr,[k,.12,9.1],String(k),'#333',1,1)}}});
+ const R=11,arc=[];for(let k=0;k<=36;k++){const t=k/36*Math.PI;arc.push([-R*Math.cos(t),R*Math.sin(t),5.4])}
+ Fc.push({pts:arc,col:'#7fb2ff',n:[0,0,1],two:1,alpha:.32,line:'#4a78d0',bias:-2e3,deco:pr=>{for(let d=0;d<=180;d+=5){const t=d*Math.PI/180,l=d%15?.8:1.6;L3(pr,[-R*Math.cos(t),R*Math.sin(t),5.4],[-(R-l)*Math.cos(t),(R-l)*Math.sin(t),5.4],'#2f5bb5',d%15?.6:1.1)}
+  for(let d=0;d<=90;d+=15){const t=d*Math.PI/180;T3(pr,[-(R-3)*Math.cos(t),(R-3)*Math.sin(t),5.4],String(d),'#2f5bb5',.9,1)}}});
+ const Q=(pts,nn)=>Fc.push({pts,col:'#2453d6',n:nn,alpha:.22,line:'#2453d6',dash:[8,6],lw:2,bias:-5e3});
+ if(!real&&!F.anim&&st>=2&&st<=5)Q(zonePts(st),st===5?n:[0,1,0]);
+ const nc=F.pos?c.cnt:F.coins,r=DIA[c.coin]/2,hh=.3*nc;
+ if(nc&&!real){if(F.pos&&F.pos.x!=null)cyl([F.pos.x+r,F.mat?.5:0,0],[0,1,0],r,hh,CC[c.coin][0]);else cyl(RS(F.pos?F.pos.s:c.L,0),n,r,hh,CC[c.coin][0])}
+ if(F.pos&&F.pos.x!=null&&(!F.anim||F.run&&F.run.stop))Fc.push({pts:[[F.d,0,-7],[F.d,0,11],[F.d,4,11],[F.d,4,-7]],col:'#de4f85',n:[0,0,1],two:1,alpha:.5,bias:-2e4})}
+function zonePts(st){const c=C(),a=F.ang*Math.PI/180,dir=[-Math.cos(a),Math.sin(a),0],n=[Math.sin(a),Math.cos(a),0],RS=(s,z,o)=>add(add(mul(dir,s),mul(n,o)),[0,0,z]);
+ if(st===2)return[[-2,.25,-6],[2,.25,-6],[2,.25,6],[-2,.25,6]];
+ if(st===3)return[[0,.6,-6],[60,.6,-6],[60,.6,6],[0,.6,6]];
+ if(st===4)return[[0,.3,7],[100,.3,7],[100,.3,10],[0,.3,10]];
+ const s0=c.L-2.5,s1=Math.min(26.8,c.L+2.5);return[RS(s0,-5,.5),RS(s1,-5,.5),RS(s1,5,.5),RS(s0,5,.5)]}
+function proj3(p){const K=cam(),r=cv.getBoundingClientRect(),fl=r.height*1.45,d=sub(p,K.c),z=dot(d,K.f);return[r.left+r.width/2+dot(d,K.r)*fl/z,r.top+r.height/2-dot(d,K.u)*fl/z]}
+function nearZone(x,y,w,T){if(F.src==='real'||F.anim)return null;const st=cur5(),c=C(),n=nextCell();if(!n)return null;
+ const kind=MAT.includes(w)?3:w==='雙面膠'?2:w==='捲尺'?4:5;if(kind!==st||(kind===3&&w!==S.grp[n.g])||(kind===5&&w!==c.coin))return null;
+ const zone={2:'seam',3:'table',4:'table',5:'start'}[kind];let r;
+ if(V.mode==='3d'){if(!cv.width)return null;const P=zonePts(st).map(proj3),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);r={left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)}}
+ else{const el=sv.querySelector(`[data-z="${zone}"]`);if(!el)return null;r=el.getBoundingClientRect()}
+ return rdist(r,x,y)<=T?zone:null}
+function cam(){const{yaw,pitch,dist,tg}=V,c=[tg[0]+dist*Math.cos(pitch)*Math.sin(yaw),tg[1]+dist*Math.sin(pitch),tg[2]+dist*Math.cos(pitch)*Math.cos(yaw)],f=nrm(sub(tg,c)),r=nrm(cross(f,[0,1,0]));return{c,f,r,u:cross(r,f)}}
+function render3(){if(V.mode!=='3d'||!cv.width)return;const W=cv.width,H=cv.height,K=cam();FL=H*1.45;
+ const pr=p=>{const d=sub(p,K.c),z=dot(d,K.f);return[W/2+dot(d,K.r)*FL/z,H/2-dot(d,K.u)*FL/z,z]};
+ build();const bg=g3.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#eef7f8');bg.addColorStop(1,'#d6e8ec');g3.fillStyle=bg;g3.fillRect(0,0,W,H);
+ const it=[];for(const f of Fc){const ctr=mul(f.pts.reduce(add),1/f.pts.length),toC=sub(K.c,ctr);if(!f.two&&dot(f.n,toC)<=0)continue;it.push({f,z:-dot(toC,K.f)+f.bias})}
+ it.sort((a,b)=>b.z-a.z);g3.lineJoin='round';
+ for(const{f}of it){const P=f.pts.map(pr);if(P.some(q=>q[2]<1))continue;g3.beginPath();P.forEach((q,i)=>i?g3.lineTo(q[0],q[1]):g3.moveTo(q[0],q[1]));g3.closePath();
+  const k=.6+.5*Math.abs(Math.max(f.two?-1:0,dot(f.n,LT)));g3.globalAlpha=f.alpha??1;g3.fillStyle=shade(f.col,f.two?1:k);g3.fill();g3.globalAlpha=1;
+  if(!f.noline){g3.strokeStyle=f.line||'rgba(0,0,0,.18)';g3.lineWidth=(f.lw||1)*(devicePixelRatio||1);g3.setLineDash(f.dash||[]);g3.stroke();g3.setLineDash([])}
+  if(f.deco)f.deco(pr)}}
+const ro3=new ResizeObserver(()=>{const w=cv.clientWidth;if(!w)return;const d=devicePixelRatio||1,h=Math.min(480,Math.max(260,w*.56));cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.height=h+'px';render3()});ro3.observe(cv);
+let od=null;
+cv.addEventListener('pointerdown',e=>{od={x:e.clientX,y:e.clientY,yaw:V.yaw,pitch:V.pitch};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!od)return;V.yaw=od.yaw-(e.clientX-od.x)*.008;V.pitch=Math.max(.03,Math.min(1.45,od.pitch+(e.clientY-od.y)*.006));render3()});
+const end3=()=>{od=null};cv.addEventListener('pointerup',end3);cv.addEventListener('pointercancel',end3);
+cv.addEventListener('wheel',e=>{e.preventDefault();V.dist=Math.max(60,Math.min(240,V.dist*(e.deltaY>0?1.08:.93)));render3()},{passive:false});
+function tween(to){const fr={yaw:V.yaw,pitch:V.pitch,dist:V.dist};if(rm){Object.assign(V,to);return render3()}const t0=performance.now();
+ const st=now=>{const u=Math.min(1,(now-t0)/450),e=1-(1-u)**3;for(const k in to)V[k]=fr[k]+(to[k]-fr[k])*e;render3();if(u<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+$('#cams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c)tween(VIEWS[+b.dataset.c]);else tween({yaw:V.yaw+ +b.dataset.r*.4})});
+$('#vw5').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;V.mode=b.dataset.v;$$('#vw5 button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ $('#fig3').hidden=V.mode!=='3d';$('.fig5').hidden=V.mode==='3d';$('#cams').hidden=V.mode!=='3d';upd5()});
+
+/* 六、七 */
+const SRCN={ideal:'電腦模擬・理想模型',noise:'電腦模擬・加入誤差',real:'真實測量'},GS=['對照組','甲','乙','丙','丁'];
+const vals=(src,g)=>Array.from({length:F.reps},(_,t)=>(F.data[src][g]||[])[t]).filter(v=>v!=null);
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,f1=v=>v==null?'—':(Math.round(v*10)/10).toFixed(1);
+const hasData=src=>GS.some((_,g)=>vals(src,g).length);
+const S6={src:null};
+function pickSrc(){const L=['ideal','noise','real'];if(S6.src&&hasData(S6.src))return S6.src;
+ return L.find(full)||(hasData(F.src)?F.src:L.find(hasData))||F.src}
+const nm=i=>`${GS[i]}（${S.grp[i]}）`;
+function chartSVG(src){const W=640,H=310,pl=46,pr=14,pt=26,pb=58,A=GS.map((_,g)=>mean(vals(src,g))),all=GS.flatMap((_,g)=>vals(src,g));
+ const top=Math.max(10,Math.ceil(Math.max(0,...all)*1.12/10)*10),Y=v=>pt+(H-pt-pb)*(1-v/top),cw=(W-pl-pr)/5,bw=cw*.5;
+ let h=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Noto Sans TC, Microsoft JhengHei, PingFang TC, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>`;
+ for(let k=0;k<=4;k++){const v=top*k/4,y=Y(v);h+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="${k?'#e3e7ee':'#555'}"/><text x="${pl-6}" y="${y+4}" font-size="12" text-anchor="end" fill="#555">${v}</text>`}
+ h+=`<text x="${pl-6}" y="${pt-10}" font-size="12" text-anchor="end" fill="#555">公分</text>`;
+ GS.forEach((g,i)=>{const cx=pl+cw*(i+.5),a=A[i];
+  if(a!=null){const col=i?MC[S.grp[i]]:'#9aa3b0';h+=`<rect x="${cx-bw/2}" y="${Y(a)}" width="${bw}" height="${Y(0)-Y(a)}" rx="3" fill="${col}" stroke="#0005"/><text x="${cx}" y="${Y(a)-7}" font-size="13" font-weight="700" text-anchor="middle" fill="#222">${f1(a)}</text>`;
+   vals(src,i).forEach((v,t,arr)=>{const dx=arr.length>1?(t/(arr.length-1)-.5)*bw*.6:0;h+=`<circle cx="${cx+dx}" cy="${Y(v)}" r="4" fill="#fff" stroke="#222" stroke-width="1.5"/>`})}
+  else h+=`<text x="${cx}" y="${Y(0)-10}" font-size="12" text-anchor="middle" fill="#999">尚無數據</text>`;
+  h+=`<text x="${cx}" y="${H-pb+20}" font-size="14" font-weight="700" text-anchor="middle" fill="#222">${g}</text><text x="${cx}" y="${H-pb+38}" font-size="12" text-anchor="middle" fill="#555">${S.grp[i]}</text>`});
+ return h+'</svg>'}
+function dis1Text(src){const A=GS.map((_,g)=>mean(vals(src,g)));if(A.every(a=>a==null))return '';
+ const ok=A.map((a,i)=>[a,i]).filter(x=>x[0]!=null),mx=ok.reduce((p,q)=>q[0]>p[0]?q:p),mn=ok.reduce((p,q)=>q[0]<p[0]?q:p);
+ return (full(src)?'':'（還有數據沒做完，以下是目前的平均）')+`各組平均：${ok.map(([a,i])=>`${nm(i)} ${f1(a)} 公分`).join('、')}。滑行最遠的是${nm(mx[1])}，平均 ${f1(mx[0])} 公分；最近的是${nm(mn[1])}，平均 ${f1(mn[0])} 公分；兩者相差 ${f1(mx[0]-mn[0])} 公分。`}
+const hypText=()=>S.done[2]?$('#outH').textContent.replace(/^我認為/,'').replace(/。$/,''):'';
+const selT=id=>{const e=$(id);return e.value===''?'＿＿':e.selectedOptions[0].textContent};
+const matchV=()=>($$('input[name=cMatch]').find(x=>x.checked)||{}).value||'';
+function conclText(){return `在影響【接觸面材質對滑行距離】的實驗中，我認為【${hypText()||'＿＿'}】，實驗結果我發現【${selT('#cFar')}】的滑行距離最遠；【${selT('#cNear')}】的滑行距離最近；各組之間的差別【${selT('#cDiff')}】，所以，我認為【接觸面材質】${$('#cWill').value||'＿＿'}影響【滑行距離】。`}
+let sig6='';
+function render6(){const src=pickSrc();S6.cur=src;
+ $('#src6').innerHTML=['ideal','noise','real'].map(k=>`<button data-v="${k}" aria-pressed="${k===src}" ${hasData(k)?'':'disabled'}>${SRCN[k]}</button>`).join('');
+ const svg=chartSVG(src);if($('#fig6').dataset.s!==svg){$('#fig6').innerHTML=svg;$('#fig6').dataset.s=svg}
+ $('#cap6').textContent=`長條＝${F.reps} 次的平均（灰色是對照組），小圓點＝每一次的結果。資料來源：${SRCN[src]}。`;
+ const d=dis1Text(src);$('#dis1').textContent=d||'每一組都做完實驗後，這裡會自動整理各組的平均和差距。';$('#dis1').className='out'+(d?' fill':'');
+ const sg=S.grp.join();if(sg!==sig6){sig6=sg;for(const id of['#cFar','#cNear']){const e=$(id),v=e.value;e.innerHTML='<option value="">（選組別）</option>'+GS.map((_,i)=>`<option value="${i}">${nm(i)}</option>`).join('');e.value=v}}
+ $('#cHyp').textContent=hypText()||'＿＿（先完成「二、實驗假設」）';
+ box('#d6',S.done[6]?'k':'w',!full(src)?'數據還沒收集完整，先回到「五、組裝與實驗」把每一組都做完。':S.done[6]?'結論完成！可以到「七、探究報告」整理報告了。':'')}
+$('#src6').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S6.src=b.dataset.v;S.done[6]=false;fb('#fb6','','')}});
+$('#s6').addEventListener('change',e=>{if(e.target.closest('.concl')){S.done[6]=false;fb('#fb6','','')}});
+$('#chk6').addEventListener('click',()=>{const src=pickSrc(),A=GS.map((_,g)=>mean(vals(src,g)));
+ if(!full(src))return fb('#fb6','warn','數據還沒收集完整，先回到「五、組裝與實驗」做完每一組。');
+ if(!S.done[2])return fb('#fb6','warn','先完成「二、實驗假設」，才能比對結果和假設。');
+ const far=A.indexOf(Math.max(...A)),near=A.indexOf(Math.min(...A)),cf=$('#cFar').value,cn=$('#cNear').value,cd=$('#cDiff').value,cw=$('#cWill').value,cm=matchV();
+ if(cf===''||cn===''||!cd||!cw||!cm)return fb('#fb6','warn','每一格都要選，還有空格喔！');
+ if(+cf!==far)return fb('#fb6','warn','再看一次長條圖：<b>最高</b>的長條是哪一組？');
+ if(+cn!==near)return fb('#fb6','warn','再看一次長條圖：<b>最矮</b>的長條是哪一組？');
+ const mx=A[far],mn=A[near],big=mx>0&&(mx-mn)>=.3*mx,D=big?'大':'小';
+ if(cd!==D)return fb('#fb6','warn',`最遠和最近相差 ${f1(mx-mn)} 公分，最遠的是 ${f1(mx)} 公分。跟最遠的距離比起來，這個差別算大還是小？`);
+ if(cw!==(big?'會':'不會'))return fb('#fb6','warn',big?'各組差別很大，代表換了材質，滑行距離就跟著改變。':'各組差別很小，代表換了材質，滑行距離沒有明顯改變。');
+ const h=S.h,claim=(h[1]==='光滑')===(h[3]==='遠');let pos=0,neg=0;
+ for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){const s=(MU[S.grp[i]]-MU[S.grp[j]])*(A[i]-A[j]);if(s<0)neg++;else if(s>0)pos++}
+ const M=!big?'不相符':(claim===(neg>pos)?'相符':'不相符');
+ if(cm!==M)return fb('#fb6','warn',`你的假設是「${hypText()}」。看看結果：${neg>pos?'越光滑的材質滑得越遠':'越粗糙的材質滑得越遠'}${big?'':'（而且各組差別很小）'}，跟假設一樣嗎？`);
+ S.done[6]=true;fb('#fb6','ok',`結論正確！${M==='相符'?'結果和你的預測相符。':'結果和你的預測不相符也沒關係，科學家就是用實驗來檢驗預測的。'}`)});
+
+const TD='border:1px solid #333;padding:6px 8px;vertical-align:top;',TH=TD+'background:#eef2fb;font-weight:700;text-align:center;white-space:nowrap;',UN='<span style="color:#999">（未完成）</span>';
+const ctlList=()=>$$('#chk li').filter(li=>li.querySelector('input').checked).map(li=>[...li.querySelector('label').childNodes].map(n=>n.nodeType===3?n.textContent:n.tagName==='SELECT'?n.value:'').join('').trim());
+const measList=()=>rows().map(k=>{const m=S.m[k]||{};return `${MEAS[k].n}：${m.t||'＿'}（${m.u||'＿'}）`});
+const S7={fmt:'t',png:{k:'',u:''},last:''};
+function toPng(svg){if(S7.png.k===svg||S7.busy===svg)return;S7.busy=svg;const im=new Image();
+ im.onload=()=>{try{const c=document.createElement('canvas');c.width=1280;c.height=620;c.getContext('2d').drawImage(im,0,0,1280,620);S7.png={k:svg,u:c.toDataURL('image/png')};S7.busy='';render7()}catch(_){S7.busy=''}};
+ im.onerror=()=>{S7.busy=''};im.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(svg)))}
+function render7(){const src=S6.cur||pickSrc(),g=$('#rGrp').value,no=$('#rNo').value.trim(),e=esc;
+ const svg=chartSVG(src);toPng(svg);const img=S7.png.k===svg?`<img src="${S7.png.u}" width="520" alt="滑行距離長條圖" style="max-width:100%">`:svg.replace('<svg ','<svg width="520" style="max-width:100%" ');
+ const anyD=hasData(src),purpose=S.done[1]?e($('#outP').textContent):'',hyp=S.done[2]?e($('#outH').textContent):'',ctl=ctlList(),more=$('#cMore').value.trim(),d2=$('#dis2').value.trim(),rf=$('#refl').value.trim(),m=matchV();
+ const deps=['d','t','v'].filter(k=>S.dep[k]).map(k=>MEAS[k].n+'（'+MEAS[k].u+'）').join('、');
+ const grpT=`<table style="border-collapse:collapse;margin-top:6px"><tr>${GS.map(x=>`<td style="${TH}">${x}</td>`).join('')}</tr><tr>${S.grp.map(x=>`<td style="${TD}text-align:center">${x}</td>`).join('')}</tr></table>`;
+ const dataT=`<table style="border-collapse:collapse;width:100%"><tr><td style="${TH}">組別＼次數</td>${Array.from({length:F.reps},(_,t)=>`<td style="${TH}">第${t+1}次</td>`).join('')}<td style="${TH}">平均</td></tr>${GS.map((x,i)=>`<tr><td style="${TD}">${nm(i)}</td>${Array.from({length:F.reps},(_,t)=>{const v=(F.data[src][i]||[])[t];return `<td style="${TD}text-align:right">${v==null?'':f1(v)}</td>`}).join('')}<td style="${TD}text-align:right">${full(src)?f1(mean(vals(src,i))):'—'}</td></tr>`).join('')}</table>`;
+ const conc=S.done[6]?e(conclText()):'',info=`＿＿年＿＿班　第 ${g?e(g):'＿＿'} 組　座號 ${no?e(no):'＿＿'}　姓名：＿＿＿＿＿＿（請自行填寫）`;
+ let h;
+ if(S7.fmt==='t'){const R=(a,b,rs)=>`<tr>${a}<td style="${TD}" colspan="${rs||2}">${b}</td></tr>`;
+  h=`<table style="border-collapse:collapse;width:100%;font-family:'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif;font-size:14px;color:#111;background:#fff">
+<tr><td colspan="3" style="${TD}background:#2453d6;color:#fff;font-size:18px;font-weight:900;text-align:center">【科學探究學習單】摩擦力探究（個人報告單）</td></tr>
+<tr><td colspan="3" style="${TD}">${info}</td></tr>
+${R(`<td style="${TH}">實驗目的</td>`,purpose||UN)}
+${R(`<td style="${TH}">假設<br><span style="font-weight:400;font-size:12px">（預測、我認為）</span></td>`,hyp||UN)}
+<tr><td style="${TH}" rowspan="3">變因設計</td><td style="${TH}">操縱變因</td><td style="${TD}">接觸面材質${grpT}</td></tr>
+<tr><td style="${TH}">應變變因</td><td style="${TD}">${deps||UN}</td></tr>
+<tr><td style="${TH}">控制變因</td><td style="${TD}">${ctl.length?'<ul style="margin:0;padding-left:20px">'+ctl.map(x=>`<li>${e(x)}</li>`).join('')+(more?`<li>${e(more)}</li>`:'')+'</ul>':UN}${ctl.length&&!S.done[3]?'<br>'+UN:''}</td></tr>
+${R(`<td style="${TH}">測量方法</td>`,S.done[4]?measList().map(e).join('<br>')+`<br>資料來源：${SRCN[src]}・每組做 ${F.reps} 次`:UN)}
+${R(`<td style="${TH}">實驗記錄</td>`,'<b>滑行距離（公分）</b><br>'+dataT)}
+<tr><td style="${TH}" rowspan="2">討論</td><td style="${TH}">實驗數據<br>量化分析</td><td style="${TD}"><b>滑行距離長條圖（各組平均）</b><br>${anyD?img:UN}<br>${e(dis1Text(src))||UN}</td></tr>
+<tr><td style="${TH}">實驗中的<br>現象觀察說明</td><td style="${TD}">${d2?e(d2).replace(/\n/g,'<br>'):UN}</td></tr>
+${R(`<td style="${TH}">結論</td>`,conc||UN)}
+${R(`<td style="${TH}">假設驗證<br>與反思</td>`,(S.done[6]?`實驗結果跟我們的假設（預測）<b>${e(m)}</b>。`:UN)+(rf?`<br>誤差與反思：${e(rf).replace(/\n/g,'<br>')}`:''))}
+</table>`}
+ else{const P=(t,b)=>`<p style="margin:0 0 10px"><b>${t}</b>${b}</p>`;
+  h=`<div style="font-family:'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif;font-size:15px;line-height:1.8;color:#111;background:#fff">
+<h3 style="margin:0 0 4px;font-size:20px">摩擦力探究報告</h3><p style="margin:0 0 12px;color:#444">${info}</p>
+${P('一、研究問題：',purpose||UN)}${P('二、我的假設：',hyp||UN)}
+${P('三、實驗設計：',`我們把${S.grp[0]}當作對照組，甲、乙、丙、丁組分別換成${S.grp.slice(1).join('、')}，只改變接觸面材質（操縱變因），測量${deps||'＿＿'}（應變變因）。${ctl.length?'其他條件都保持一樣（控制變因），包括：'+ctl.map(e).join('；')+(more?'；'+e(more):'')+'。':UN}`)}
+${P('四、實驗方法：',S.done[4]?`使用${measList().map(e).join('、')}。資料來源是${SRCN[src]}，每組做 ${F.reps} 次再取平均。`:UN)}
+${P('五、實驗結果：',(e(dis1Text(src))||UN))}${anyD?`<p style="margin:0 0 10px">${img}</p>`:''}${dataT}<p></p>
+${P('六、討論：',d2?e(d2).replace(/\n/g,'<br>'):UN)}
+${P('七、結論：',conc?conc+`實驗結果跟我們的假設<b>${e(m)}</b>。`:UN)}
+${rf?P('八、誤差與反思：',e(rf).replace(/\n/g,'<br>')):''}</div>`}
+ if(h!==S7.last){$('#rep').innerHTML=h;S7.last=h}
+ const miss=[];if(!g||!no)miss.push('組別和座號');[[1,'實驗目的'],[2,'實驗假設'],[3,'變因設計'],[4,'測量工具'],[5,'實驗數據'],[6,'結論']].forEach(([k,t])=>{if(!S.done[k])miss.push(t)});if(!d2)miss.push('討論 2（現象觀察）');
+ S.done[7]=!miss.length;box('#d7',miss.length?'w':'k',miss.length?`還沒完成的部分：${miss.join('、')}。可以先完成再複製。`:'報告全部完成！選好格式，按複製貼到 Word 或 Google 文件吧。');tabs5()}
+$('#fmt7').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S7.fmt=b.dataset.v;$$('#fmt7 button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#repT').textContent=S7.fmt==='t'?'報告預覽（依「科學探究學習單」格式）':'報告預覽（探究報告短文）'});
+function selCopy(){const r=document.createRange();r.selectNodeContents($('#rep'));const s=getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(_){}s.removeAllRanges();return ok}
+const cpFail='瀏覽器擋住了自動複製。請在下面的預覽上用滑鼠全選，再按 Ctrl+C（Mac 按 ⌘+C）。';
+$('#cpH').addEventListener('click',async()=>{render7();const html=$('#rep').innerHTML,txt=$('#rep').innerText;
+ try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);fb('#fb7','ok','已複製！到 Word 或 Google 文件按「貼上」就會出現表格。')}
+ catch(_){selCopy()?fb('#fb7','ok','已複製！到 Word 或 Google 文件按「貼上」就會出現表格。'):fb('#fb7','warn',cpFail)}});
+$('#cpT').addEventListener('click',async()=>{render7();const txt=$('#rep').innerText;
+ try{await navigator.clipboard.writeText(txt);fb('#fb7','ok','純文字已複製！')}catch(_){selCopy()?fb('#fb7','ok','已複製！'):fb('#fb7','warn',cpFail)}});
+function upd67(){render6();render7()}
+let q67=0;const sched=()=>{if(!q67)q67=requestAnimationFrame(()=>{q67=0;upd67()})};
+['input','change','click'].forEach(t=>document.addEventListener(t,sched));
+
+/* 分頁與捲動 */
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$$('.tab[data-s]').forEach(t=>t.addEventListener('click',()=>$('#s'+t.dataset.s).scrollIntoView({behavior:rm?'auto':'smooth'})));
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const n=en.target.id.slice(1);
+ $$('.sec').forEach(s=>s.classList.toggle('cur',s===en.target));
+ $$('.tab[data-s]').forEach(t=>{const on=t.dataset.s===n;t.classList.toggle('on',on);if(on)t.scrollIntoView({block:'nearest',inline:'nearest'})})}),{rootMargin:'-35% 0px -60% 0px'});
+$$('.sec').forEach(s=>io.observe(s));
+
+
+renderP();renderH();renderG();renderM();refresh();upd5();upd67();
+}
+</script>
+</body>
+</html>
