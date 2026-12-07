@@ -183,6 +183,7 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
 .back-lab{border:0;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;min-height:56px;padding:6px 20px 6px 12px;border-radius:16px;background:var(--pri);color:var(--pri-ink);font-size:19px;font-weight:900;text-decoration:none;box-shadow:0 4px 12px rgb(36 83 214/.25)}
 .back-lab:hover{filter:brightness(1.08)}.back-lab:active{transform:scale(.98)}
 .tab-ext.on{background:var(--pink-soft);font-weight:700}
+.btn.share7{background:var(--ok);color:#fff}
 @media(max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}aside.tip{position:static;order:-1}}
 @media(max-width:600px){.vt>tbody>tr{display:grid}.vt>tbody>tr>th{width:auto;text-align:start}.sent{font-size:16px}.slot{min-width:104px}}
 @media(prefers-reduced-motion:no-preference){.slot.full{animation:pop .25s ease}@keyframes pop{from{transform:scale(.9)}}}
@@ -478,6 +479,7 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
   <h2><span class="no">七</span>探究報告</h2>
   <div class="row" style="margin-top:0"><span>我的報告單　第</span><select id="rGrp" aria-label="組別"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select><span>組　座號</span><input id="rNo" class="inp" type="number" min="1" max="60" inputmode="numeric" placeholder="例如 12" aria-label="座號"><span class="note">（只填組別和座號，不用輸入姓名）</span></div>
   <div class="row"><button class="btn" id="cpH">複製表格（貼到 Word／Google 文件）</button><button class="btn ghosty" id="cpT">複製純文字</button></div>
+  <div class="row"><button class="btn share7" id="cpG">複製並開新 Google 文件</button><button class="btn share7" id="shR">分享報告（AirDrop／Classroom）</button></div>
   <div class="fb" id="fb7"></div>
   <div class="row"><span>報告格式</span><div class="seg" id="fmt7"><button data-v="t" aria-pressed="true">學習單表格</button><button data-v="e" aria-pressed="false">探究報告（短文）</button></div></div>
   <h3 id="repT">報告預覽（依「科學探究學習單」格式）</h3>
@@ -487,6 +489,7 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
   <div class="who sm"><div class="ava"><svg><use href="#wang"/></svg></div><div><b>王老師碎碎念</b><span>整理探究報告</span></div></div>
   <div class="bx i">報告有兩種格式：<strong>學習單表格</strong>照「科學探究學習單」整理一到六；<strong>探究報告（短文）</strong>把你的探究過程寫成一篇報告。選好格式再按複製，貼到 Word 或 Google 文件。</div>
   <div class="bx i">這是<em>你自己的</em>探究報告單：選好組別、填上座號就好。年、班和姓名請貼到文件後再自己寫，這個網頁不會收集姓名。</div>
+  <div class="bx i"><em>交報告</em>有兩種方法：<strong>複製並開新 Google 文件</strong>，在新文件裡按「貼上」，再從 Classroom 繳交；或按<strong>分享報告</strong>，選 AirDrop 傳給老師的 iPad，或選 Classroom 上傳。</div>
   <div class="bx" id="d7"></div>
  </aside>
 </section>
@@ -1033,6 +1036,22 @@ $('#cpH').addEventListener('click',async()=>{render7();const html=$('#rep').inne
  catch(_){selCopy()?fb('#fb7','ok','已複製！到 Word 或 Google 文件按「貼上」就會出現表格。'):fb('#fb7','warn',cpFail)}});
 $('#cpT').addEventListener('click',async()=>{render7();const txt=$('#rep').innerText;
  try{await navigator.clipboard.writeText(txt);fb('#fb7','ok','純文字已複製！')}catch(_){selCopy()?fb('#fb7','ok','已複製！'):fb('#fb7','warn',cpFail)}});
+const needID=()=>{const g=$('#rGrp').value,no=$('#rNo').value.trim();if(!g||!no){fb('#fb7','warn','請先選好組別、填上座號，老師才知道是誰的報告。');($('#rGrp').value?$('#rNo'):$('#rGrp')).focus();return null}return{g,no}};
+$('#cpG').addEventListener('click',()=>{if(!needID())return;render7();const html=$('#rep').innerHTML,txt=$('#rep').innerText;let p;
+ try{p=navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})])}catch(_){p=Promise.reject()}
+ const w=window.open('https://docs.new','_blank');
+ p.then(()=>fb('#fb7','ok',w?'報告已複製！在新開的 Google 文件裡按「貼上」，再到 Classroom 繳交。':'報告已複製！瀏覽器擋住了新分頁，請<a href="https://docs.new" target="_blank" rel="noopener">點這裡打開新的 Google 文件</a>，再按「貼上」。'))
+  .catch(()=>{const ok=selCopy();fb('#fb7',ok?'ok':'warn',ok?'報告已複製！在新開的 Google 文件裡按「貼上」。':'新文件開好了，但沒辦法自動複製。請回到這頁，在下面的預覽長按全選後複製，再到文件貼上。')})});
+$('#shR').addEventListener('click',async()=>{const id=needID();if(!id)return;render7();
+ const title=`摩擦力探究報告｜第${id.g}組 ${id.no}號`,name=`摩擦力探究報告_第${id.g}組_${id.no}號.html`;
+ const doc=`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head><body style="font-family:sans-serif;max-width:820px;margin:20px auto;padding:0 14px;line-height:1.6">${$('#rep').innerHTML}</body></html>`;
+ const file=new File([doc],name,{type:'text/html'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title});fb('#fb7','ok','分享好了！記得跟老師確認有沒有收到。')}
+  catch(e){if(e&&e.name==='AbortError')fb('#fb7','warn','你取消了分享。準備好再按一次「分享報告」。');else fb('#fb7','warn','分享沒有成功，請改用「複製並開新 Google 文件」交報告。')}
+  return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+ fb('#fb7','ok',`這台裝置不能直接分享，已經把報告存成檔案「${name}」。請到「下載」裡找到它，再上傳到 Classroom。`)});
 function upd67(){render6();render7()}
 let q67=0;const sched=()=>{if(!q67)q67=requestAnimationFrame(()=>{q67=0;upd67()})};
 ['input','change','click'].forEach(t=>document.addEventListener(t,e=>{const x=e.target;if(x&&x.closest&&x.closest('nav.tabs,#s8,#bubView'))return;sched()}));
