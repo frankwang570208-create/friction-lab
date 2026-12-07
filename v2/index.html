@@ -155,6 +155,20 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
 .inp{min-height:44px;width:110px;font-size:16px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
 .paper{margin-top:8px;background:#fff;color:#111;border:1.5px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
+.fx-svg{width:100%;max-width:640px;display:block;margin:6px auto 0;background:var(--soft);border-radius:14px}
+.fx-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.fx-ctl input[type=range]{flex:1;min-width:160px;height:28px}
+.fx-pill{font-weight:900;font-size:18px;padding:2px 12px;border-radius:10px}
+.fx-lg{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:13px;color:var(--mute)}
+.fx-dot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:5px;flex:none}
+.fx-w[aria-pressed=true]{background:var(--pri-soft);border-color:var(--pri);color:var(--pri);font-weight:700}
+.fx-w{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
+.fx-mcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.fx-mc{background:var(--soft);border-radius:12px;padding:10px 14px;border:2.5px solid transparent}
+.fx-mc span{font-size:13px;color:var(--mute);display:block}.fx-mc b{font-size:24px}
+.fx-list{display:grid;gap:6px;margin-top:8px}
+.fx-r{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;text-align:start;width:100%}
+.fx-r b{margin-left:auto}
 @media(max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}aside.tip{position:static;order:-1}}
 @media(max-width:600px){.vt>tbody>tr{display:grid}.vt>tbody>tr>th{width:auto;text-align:start}.sent{font-size:16px}.slot{min-width:104px}}
 @media(prefers-reduced-motion:no-preference){.slot.full{animation:pop .25s ease}@keyframes pop{from{transform:scale(.9)}}}
@@ -266,7 +280,7 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
 <nav class="tabs" aria-label="實驗步驟"><div class="wrap" id="tabs">
  <button class="tab" data-s="1">一 實驗目的</button><button class="tab" data-s="2">二 實驗假設</button>
  <button class="tab" data-s="3">三 變因設計</button><button class="tab" data-s="4">四 測量工具</button>
- <button class="tab" data-s="5">五 組裝與實驗</button><button class="tab" data-s="6">六 結果與結論</button><button class="tab" data-s="7">七 探究報告</button>
+ <button class="tab" data-s="5">五 組裝與實驗</button><button class="tab" data-s="6">六 結果與結論</button><button class="tab" data-s="7">七 探究報告</button><button class="tab" data-s="8">補 王老師補充資料</button>
 </div></nav>
 
 <main class="wrap">
@@ -460,6 +474,50 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
   <div class="bx i">報告有兩種格式：<strong>學習單表格</strong>照「科學探究學習單」整理一到六；<strong>探究報告（短文）</strong>把你的探究過程寫成一篇報告。選好格式再按複製，貼到 Word 或 Google 文件。</div>
   <div class="bx i">這是<em>你自己的</em>探究報告單：選好組別、填上座號就好。年、班和姓名請貼到文件後再自己寫，這個網頁不會收集姓名。</div>
   <div class="bx" id="d7"></div>
+ </aside>
+</section>
+
+<!-- 補充 -->
+<section class="sec" id="s8">
+ <div class="card">
+  <h2><span class="no">補</span>王老師補充資料 <small>摩擦係數與最大靜摩擦力</small></h2>
+  <p class="note" style="margin-top:-8px">拖動摩擦係數或點選材質，看看接觸面放大後的樣子；再按「拉動木塊」，注意彈簧秤的數字怎麼變化。</p>
+  <svg class="fx-svg" viewBox="0 0 360 240" role="img" aria-label="木塊、數位彈簧秤與接觸面放大圖">
+   <line x1="6" y1="78" x2="354" y2="78" id="fxGround" stroke-width="4"/>
+   <g id="fxMov">
+    <rect x="14" y="44" width="62" height="34" rx="4" fill="#d3d1c7" stroke="#5f5e5a"/>
+    <text x="45" y="65" text-anchor="middle" font-size="12" fill="#2c2c2a">木塊</text>
+    <rect id="fxW2" x="30" y="30" width="30" height="14" rx="3" fill="#888780"/>
+    <line x1="76" y1="60" x2="112" y2="60" stroke="#5f5e5a" stroke-width="1.5"/>
+    <rect id="fxBox" x="112" y="40" width="96" height="40" rx="6" fill="#2c2c2a" stroke-width="3"/>
+    <text x="160" y="53" text-anchor="middle" font-size="11" fill="#b4b2a9">彈簧秤</text>
+    <text id="fxRd" x="160" y="72" text-anchor="middle" font-size="17" font-weight="700" fill="#c0dd97">0.00 N</text>
+    <line x1="208" y1="60" x2="232" y2="60" stroke="#5f5e5a" stroke-width="1.5"/>
+    <text x="252" y="64" text-anchor="middle" font-size="12" fill="var(--mute)">拉 →</text>
+    <g id="fxPeak" style="display:none"><rect x="108" y="22" width="104" height="16" rx="4" fill="#fcebeb" stroke="#e24b4a"/><text x="160" y="34" text-anchor="middle" font-size="11" fill="#791f1f">最大靜摩擦力</text></g>
+   </g>
+   <text id="fxPh" x="8" y="14" font-size="13" fill="var(--mute)">按「拉動木塊」開始</text>
+   <text x="8" y="102" font-size="12" fill="var(--mute)">接觸面放大</text>
+   <rect x="6" y="110" width="348" height="124" rx="8" fill="none" stroke="var(--line)"/>
+   <clipPath id="fxCp"><rect x="7" y="111" width="346" height="122" rx="8"/></clipPath>
+   <g clip-path="url(#fxCp)"><path id="fxLow" stroke-width="1"/><path id="fxUp" fill="#d3d1c7" stroke="#5f5e5a"/></g>
+   <text id="fxTip" x="346" y="226" text-anchor="end" font-size="12" font-weight="700"></text>
+  </svg>
+  <div class="fx-ctl"><label for="fxMu">動摩擦係數 μ</label><input type="range" id="fxMu" min="0.02" max="0.9" step="0.01" value="0.3"><span class="fx-pill" id="fxMuv">0.30</span></div>
+  <div class="fx-lg"><span><i class="fx-dot" style="background:#5dcaa5"></i>光滑（小於 0.15）</span><span><i class="fx-dot" style="background:#ef9f27"></i>中等（0.15～0.45）</span><span><i class="fx-dot" style="background:#e24b4a"></i>粗糙（大於 0.45）</span></div>
+  <div class="fx-ctl"><span>正向力</span><button class="fx-w" data-n="1" aria-pressed="true">1 個砝碼</button><button class="fx-w" data-n="2" aria-pressed="false">2 個砝碼</button><button class="btn" id="fxGo" style="margin-left:auto">拉動木塊</button></div>
+  <div class="fx-mcs"><div class="fx-mc" id="fxMcs"><span>最大靜摩擦力</span><b id="fxFs">0.38 N</b></div><div class="fx-mc" id="fxMck"><span>動摩擦力（μ × N）</span><b id="fxFk">0.30 N</b></div></div>
+  <h3 style="margin-top:18px">材質與摩擦係數對照表 <span class="note">（點一下可套用）</span></h3>
+  <div class="fx-list" id="fxList"></div>
+  <p class="note">表中為動摩擦係數約略值，標「約」的是估計值；最大靜摩擦力以動摩擦力的 1.25 倍示意，實際比例依材質而異；1 個砝碼簡化為 1 牛頓。</p>
+ </div>
+ <aside class="tip">
+  <div class="who sm"><div class="ava"><svg><use href="#wang"/></svg></div><div><b>王老師碎碎念</b><span>補充：摩擦力的大小</span></div></div>
+  <div class="bx i">摩擦力的大小，和<strong>接觸面的粗糙程度（材質）</strong>、<strong>物體壓在接觸面上的力量（重量）</strong>都有關；接觸面積大小的影響很小。</div>
+  <div class="bx t">換成 2 個砝碼，摩擦係數沒變，摩擦力會變成幾倍？</div>
+  <div class="bx i">拉的時候仔細看：木塊<em>剛要被拉動</em>那一下，彈簧秤的數字最大，叫做<strong>最大靜摩擦力</strong>；動起來以後，數字會變小一點，叫做<strong>動摩擦力</strong>。</div>
+  <div class="bx w">真的做實驗時，數字掉下來只要一瞬間，要盯著彈簧秤才看得到最大的那一下。這裡是故意放慢給你看的。</div>
+  <div class="bx i">「越粗糙，摩擦係數越大」是幫助理解的簡單說法。像橡膠輪胎摩擦力大，部分原因是橡膠會變形、黏住路面，不只是因為粗糙。</div>
  </aside>
 </section>
 
@@ -915,6 +973,42 @@ $$('.sec').forEach(s=>io.observe(s));
 
 
 renderP();renderH();renderG();renderM();refresh();upd5();upd67();
+}
+</script>
+<script>
+{
+const M=[["冰刀在冰上",0.02],["鐵氟龍（不沾鍋）",0.04],["木塊在玻璃上（約）",0.2],["木塊在木板上",0.3],["木塊在毛巾上（約）",0.5],["橡膠在乾柏油路",0.7],["木塊在粗砂紙上（約）",0.8]];
+const C={s:{f:'#5dcaa5',st:'#0f6e56',bg:'#e1f5ee',tx:'#04342c',n:'光滑，幾乎不卡'},m:{f:'#ef9f27',st:'#854f0b',bg:'#faeeda',tx:'#412402',n:'有些凹凸互相卡住'},r:{f:'#e24b4a',st:'#a32d2d',bg:'#fcebeb',tx:'#501313',n:'凹凸很大，卡得很緊'}};
+const R=1.25,lv=v=>v<0.15?C.s:v<=0.45?C.m:C.r,g=id=>document.getElementById(id);
+const mu=g('fxMu'),list=g('fxList'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let N=1,off=0,busy=false;
+const seed=[];for(let i=0;i<80;i++)seed.push(((Math.sin(i*12.9898)*43758.5453)%1+1)%1);
+M.forEach(m=>{const c=lv(m[1]),d=document.createElement('button');d.type='button';d.className='fx-r';d.innerHTML='<i class="fx-dot" style="background:'+c.f+'"></i><span>'+m[0]+'</span><b>'+m[1].toFixed(2)+'</b>';d.onclick=()=>{if(!busy){mu.value=m[1];upd()}};list.appendChild(d)});
+function teeth(A,y0,dir,sh){const s=12;let p='M-40,'+(y0-dir*90);for(let i=-4;i<36;i++){const x=i*s+sh,h=A*(0.4+0.6*seed[(i+40)%80]);p+=' L'+x+','+y0+' L'+(x+s/2)+','+(y0+dir*h)}return p+' L420,'+y0+' L420,'+(y0-dir*90)+' Z'}
+function setF(F,col){const r=g('fxRd');r.textContent=F.toFixed(2)+' N';r.setAttribute('fill',col||'#c0dd97')}
+function ph(t,c){const e=g('fxPh');e.textContent=t;e.setAttribute('fill',c||'var(--mute)')}
+const hl=(id,col)=>{g(id).style.borderColor=col||'transparent'};
+function draw(){const v=+mu.value,c=lv(v),A=1+v*34;g('fxUp').setAttribute('d',teeth(A,162,1,off));const lo=g('fxLow');lo.setAttribute('d',teeth(A,184,-1,0));lo.setAttribute('fill',c.f);lo.setAttribute('stroke',c.st);g('fxGround').setAttribute('stroke',c.f)}
+function reset(){g('fxPeak').style.display='none';g('fxBox').setAttribute('stroke','none');hl('fxMcs');hl('fxMck')}
+function upd(){const v=+mu.value,c=lv(v),p=g('fxMuv');p.textContent=v.toFixed(2);p.style.background=c.bg;p.style.color=c.tx;mu.style.accentColor=c.f;
+ g('fxFk').textContent=(v*N).toFixed(2)+' N';g('fxFs').textContent=(v*N*R).toFixed(2)+' N';g('fxW2').style.display=N>1?'':'none';
+ let b=0;M.forEach((m,i)=>{if(Math.abs(m[1]-v)<Math.abs(M[b][1]-v))b=i});
+ [...list.children].forEach((r,i)=>{const on=i===b,cc=lv(M[i][1]);r.style.border=on?'2.5px solid '+cc.f:'';r.style.background=on?cc.bg:'';r.style.color=on?cc.tx:'';r.setAttribute('aria-current',on?'true':'false')});
+ const t=g('fxTip');t.textContent=c.n;t.setAttribute('fill',c.tx);if(!busy){setF(0);ph('按「拉動木塊」開始');reset()}draw()}
+mu.addEventListener('input',upd);
+document.querySelectorAll('.fx-w').forEach(b=>b.addEventListener('click',()=>{if(busy)return;N=+b.dataset.n;document.querySelectorAll('.fx-w').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()}));
+function done(Fs,Fk){g('fxMov').removeAttribute('transform');off=0;busy=false;setF(0);reset();ph('最大 '+Fs.toFixed(2)+' N → 滑動 '+Fk.toFixed(2)+' N');draw()}
+g('fxGo').addEventListener('click',()=>{if(busy)return;busy=true;reset();const v=+mu.value,Fk=v*N,Fs=Fk*R,mv=g('fxMov');
+ if(rm){setF(Fk);hl('fxMcs','#e24b4a');hl('fxMck','#1d9e75');ph('最大 '+Fs.toFixed(2)+' N → 滑動 '+Fk.toFixed(2)+' N');busy=false;return}
+ const T1=1500,T2=1300,T3=2000,T4=1000+v*1200,t0=performance.now();
+ function f(t){const e=t-t0;
+  if(e<T1){setF(Fs*e/T1);ph('靜止中：拉力 = 靜摩擦力，一起變大')}
+  else if(e<T1+T2){const bl=Math.floor((e-T1)/220)%2===0;setF(Fs,'#f09595');g('fxBox').setAttribute('stroke',bl?'#e24b4a':'none');g('fxPeak').style.display='';hl('fxMcs','#e24b4a');ph('最大靜摩擦力 '+Fs.toFixed(2)+' N：快要被拉動了','#a32d2d')}
+  else if(e<T1+T2+T3){const k=(e-T1-T2)/T3,ea=1-Math.pow(1-k,2);g('fxBox').setAttribute('stroke','#e24b4a');setF(Fs-(Fs-Fk)*ea,'#fac775');mv.setAttribute('transform','translate('+(k*k*25)+',0)');off=k*k*20;draw();ph('木塊開始滑動：拉力慢慢變小','#b84f08')}
+  else{const k=Math.min(1,(e-T1-T2-T3)/T4);g('fxBox').setAttribute('stroke','none');g('fxPeak').style.display='none';hl('fxMcs');hl('fxMck','#1d9e75');mv.setAttribute('transform','translate('+(25+k*45)+',0)');setF(Fk);ph('滑動中：讀數穩定，等於動摩擦力 '+Fk.toFixed(2)+' N','#15784a');off=20+k*40;draw();
+   if(k>=1){setTimeout(()=>done(Fs,Fk),1800);return}}
+  requestAnimationFrame(f)}
+ requestAnimationFrame(f)});
+upd();
 }
 </script>
 </body>
