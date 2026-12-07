@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>王老師大補帖｜摩擦係數與最大靜摩擦力</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE: 親切、清楚的國小自然課學習單，有一位陪伴角色在旁碎碎念
+   IDEA: 一本攤開的實驗紀錄簿，格線紙上一張張圓角工作卡
+   PICTURE: 可拖曳的詞卡與句子空格本身就是畫面
+   COLOUR and TYPE: 格線白底、主色藍、編號黃、角色粉紅；Noto Sans TC
+   LAYOUT: 頂部固定分頁；每區左為工作卡、右為角色提示，手機改為上下堆疊 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fa,#11141b);--grid:light-dark(#e3e8f1,#1b2130);--card:light-dark(#fff,#1a1f2b);
+--ink:light-dark(#1d2433,#e8ecf4);--mute:light-dark(#667085,#9aa3b5);--line:light-dark(#d6dce8,#2f384b);
+--soft:light-dark(#f2f5fa,#222938);--pri:light-dark(#2453d6,#86a2ff);--pri-ink:light-dark(#fff,#0f1630);--pri-soft:light-dark(#e8eeff,#1f2a4a);
+--pink:light-dark(#de4f85,#ff8fb5);--pink-soft:light-dark(#fff0f5,#2c1c26);--warn:light-dark(#b84f08,#ffb27a);--warn-soft:light-dark(#fff1e4,#2e2219);
+--ok:light-dark(#15784a,#6fdca6);--ok-soft:light-dark(#e5f6ec,#163026);--think-soft:light-dark(#edf1ff,#1e2440);--yel:#ffd54a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:76px}
+body{margin:0;color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;
+background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px;background-color:var(--bg)}
+button,select,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(3vw,14px)}
+header.top{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;padding:26px 0 14px}
+.kick{font-size:13px;color:var(--mute);margin:0}
+h1{font-size:clamp(28px,4.2vw,42px);line-height:1.1;margin:4px 0 0;font-weight:900;text-wrap:balance}
+.hello{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--pink);border-radius:18px;padding:10px 14px;max-width:440px;box-shadow:0 4px 14px rgb(0 0 0/.06)}
+.hello p{margin:0;font-size:14px}.hello b{color:var(--pink)}
+.ava{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#ffe9c7;display:grid;place-items:center;border:2px solid var(--pink-soft)}
+.ava svg,.ava img{width:100%;height:100%;object-fit:cover}
+.sm .ava{width:40px;height:40px}
+.up{font-size:13px;color:var(--pri);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);transform:translateZ(0)}
+.tabs .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.tab{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;white-space:nowrap}
+.tab.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri);font-weight:700}
+.tab.done::after{content:"✓";color:var(--ok);font-weight:900}
+.tab:disabled{opacity:.45;cursor:not-allowed}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;padding:22px 0;align-items:start}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+.sec.cur .card{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+h2{display:flex;align-items:center;gap:10px;font-size:24px;line-height:1.2;margin:0 0 16px;font-weight:900}
+h2 .no{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--yel);color:#3a2c00;font-size:17px}
+h2 small{font-size:14px;color:var(--mute);font-weight:500}
+h3{font-size:16px;margin:18px 0 8px}h3:first-of-type{margin-top:0}
+.note{font-size:13px;color:var(--mute);font-weight:400}
+.tpls{display:flex;flex-wrap:wrap;gap:10px}
+.tpl{min-height:44px;text-align:start;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
+.tpl b{display:block}.tpl span{font-size:13px;color:var(--mute)}
+.tpl[aria-pressed=true]{border-color:var(--pri);background:var(--pri-soft)}
+.sent{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;background:var(--soft);border-radius:14px;padding:22px 16px 16px;font-size:18px}
+.sw{display:inline-flex;flex-direction:column;align-items:center}
+.sw small{font-size:12px;color:var(--mute);line-height:1.3}
+.slot{min-width:128px;min-height:46px;padding:6px 12px;border:2px dashed var(--mute);border-radius:12px;background:var(--card);cursor:pointer;font-size:16px}
+.slot.full{border-style:solid;border-color:var(--pri);color:var(--pri);font-weight:700;background:var(--pri-soft)}
+.slot.hot{border-color:var(--pink);background:var(--pink-soft)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;padding:14px;border:1.5px dashed var(--line);border-radius:14px}
+.wc{min-height:44px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.wc:hover{border-color:var(--pri)}
+.wc.used{opacity:.32;cursor:default}
+.ghost{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg);box-shadow:0 10px 24px rgb(0 0 0/.2);background:var(--card);border-color:var(--pri)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{min-height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--pri);color:var(--pri-ink);font-weight:700;cursor:pointer}
+.btn.ghosty{background:var(--card);color:var(--pri);border:1.5px solid var(--pri)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.fb{margin-top:12px;padding:10px 14px;border-radius:12px;font-size:15px}
+.fb:empty{display:none}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}.fb.warn{background:var(--warn-soft);color:var(--warn)}
+.out{width:100%;min-height:52px;margin-top:6px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);font-size:17px}
+.out.fill{border-color:var(--ok);background:var(--ok-soft);font-weight:700}
+.vt{width:100%;border-collapse:collapse;border:1.5px solid var(--ink);border-radius:12px}
+.vt>tbody>tr>th{width:110px;background:var(--soft);font-size:17px;padding:12px;border-bottom:1.5px solid var(--line);vertical-align:middle}
+.vt>tbody>tr>td{padding:16px;border-bottom:1.5px solid var(--line)}
+.vt>tbody>tr:last-child>*{border-bottom:0}
+.grps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grp{display:flex;flex-direction:column;gap:6px;padding:10px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;font-size:14px}
+.grp.ctrl{border-color:var(--pri);background:var(--pri-soft)}
+.grp.dup{border-color:var(--warn);background:var(--warn-soft)}
+select{min-height:44px;font-size:16px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:13px;color:var(--mute)}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:1px solid var(--line)}
+.deps{display:flex;flex-wrap:wrap;gap:10px}
+.dep{min-height:52px;min-width:120px;text-align:start;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
+.dep small{display:block;color:var(--mute);font-size:13px}
+.dep[aria-pressed=true]{border-color:var(--pri);background:var(--pri-soft);font-weight:700}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chk label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.chk input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri);flex:none}
+.chk select{min-height:38px}
+textarea{width:100%;min-height:76px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:16px}
+.mt{width:100%;border-collapse:collapse}
+.mt th,.mt td{padding:10px;border-bottom:1px solid var(--line);text-align:start}
+.mt thead th{background:var(--soft);font-size:14px}
+.mt select{width:100%}
+.mk{font-weight:900;margin-left:6px}.mk.y{color:var(--ok)}.mk.n{color:var(--warn)}
+aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(--pink);border-radius:18px;padding:14px;display:grid;gap:10px}
+.who{display:flex;gap:10px;align-items:center}
+.who b{color:var(--pink);display:block}.who span{font-size:13px;color:var(--mute)}
+.bx{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.65}
+.bx.i{background:var(--pink-soft)}.bx.t{background:var(--think-soft)}.bx.w{background:var(--warn-soft)}.bx.k{background:var(--ok-soft);color:var(--ok)}
+.bx.t::before{content:"？想一想 ";color:var(--pri);font-weight:900}
+.bx.w::before{content:"！再看看 ";color:var(--warn);font-weight:900}
+.bx:empty{display:none}
+.bx em{font-style:normal;color:var(--pink);font-weight:700}.bx strong{color:var(--pri)}
+.soon{margin:10px 0 40px;padding:16px;border-radius:14px;border:1.5px dashed var(--line);color:var(--mute);text-align:center;background:var(--card)}
+.seg{display:flex;flex-wrap:wrap;gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.seg button{min-height:44px;padding:0 14px;border:0;border-right:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:15px}
+.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:var(--pri-soft);color:var(--pri);font-weight:700}
+.reps{display:inline-flex;align-items:center;gap:8px;margin:4px 0 6px}
+.box{margin-top:6px;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--soft)}
+.items{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.it{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:74px;min-height:78px;padding:4px 6px;border-radius:12px;border:0;background:transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:14px;line-height:1.2;color:var(--ink)}
+.it svg{width:52px;height:52px;flex:none;pointer-events:none;filter:drop-shadow(0 2px 2px rgb(0 0 0/.18));transition:transform .15s}.it:hover svg{transform:translateY(-3px) scale(1.06)}
+.it.ghost{background:none;box-shadow:none;font-size:0;transform:translate(-50%,-50%) scale(1.25)}.it.ghost svg{filter:drop-shadow(0 10px 8px rgb(0 0 0/.35))}
+.snap{position:fixed;width:60px;height:60px;margin:-30px 0 0 -30px;border:3px solid #15a35a;border-radius:50%;pointer-events:none;z-index:99;animation:snap .45s ease-out forwards}@keyframes snap{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+.fig5{margin-top:10px;border:1.5px solid var(--line);border-radius:14px;background:#f8fafc;overflow:hidden}
+.fig5 svg{display:block;width:100%;height:auto;touch-action:none;font-family:"Noto Sans TC",sans-serif}
+.zone{animation:blink 1.1s ease-in-out infinite}@keyframes blink{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.zone{animation:none}}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:10px}
+.cams{display:flex;flex-wrap:wrap;gap:6px}.cams button{min-height:40px;min-width:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.cams button:hover{border-color:var(--pri)}
+.fig3{position:relative;margin-top:10px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#e9f3f5}
+.fig3 canvas{display:block;width:100%;touch-action:none;cursor:grab}.fig3 canvas:active{cursor:grabbing}
+.hint3{position:absolute;right:10px;bottom:8px;font-size:13px;color:#4b5b66;background:#fffc;padding:2px 8px;border-radius:8px;pointer-events:none}
+.between{justify-content:space-between}.big{font-size:20px;font-weight:900;color:var(--pri)}
+.ctl5{margin-top:12px;padding:14px;border-radius:14px;background:var(--pri-soft)}
+.ctl5:empty{display:none}.ctl5 p{margin:0}
+.ctl5 .row{margin-top:0}.sq{min-width:64px;padding:0 10px}
+.ctl5 input{min-height:44px;width:120px;font-size:18px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.mag{display:block;width:100%;max-width:600px;height:auto;background:#fff;border-radius:10px;margin:8px 0;border:1.5px solid var(--line)}
+.steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);font-size:15px;color:var(--mute)}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);font-weight:700}
+.steps li.on{border-color:var(--pri);background:var(--pri-soft);color:var(--ink);font-weight:700}.steps li.on::before{background:var(--pri);color:var(--pri-ink)}
+.steps li.ok{color:var(--ok)}.steps li.ok::before{content:"✓";background:var(--ok-soft)}
+.dt{width:100%;border-collapse:collapse;font-size:15px}
+.dt th,.dt td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+.dt thead th{background:var(--soft);font-size:14px}.dt td.n,.dt th.n{text-align:right;font-variant-numeric:tabular-nums}
+.dt tr.c0{background:var(--pri-soft)}.dt td.now{outline:2px solid var(--pink);outline-offset:-3px}
+.dt input{width:76px;min-height:38px;font-size:16px;text-align:right;padding:0 6px;border-radius:8px;border:1.5px solid var(--line);background:var(--card)}
+.bx.c{border:1.5px solid var(--line);background:var(--card)}
+.ct{display:block;margin-bottom:6px}.cl{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}
+.cl li{padding:5px 8px;border-radius:8px;border:1.5px solid transparent}.cl li::before{content:"○ ";color:var(--mute)}
+.cl li.ok::before{content:"✓ ";color:var(--ok);font-weight:900}.cl li.on{border-color:var(--pri);background:var(--pri-soft)}
+.tag{font-size:12px;padding:1px 6px;border-radius:6px;background:var(--pink);color:#fff}
+.fig6{margin-top:12px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}.fig6 svg{display:block;width:100%;height:auto}
+.concl{border:1.5px solid var(--ink);border-radius:14px;padding:4px 16px}.concl p{margin:0;padding:10px 0;border-bottom:1px dashed var(--line);line-height:2.3}.concl p:last-child{border-bottom:0}
+.concl u{text-decoration-color:var(--pri);text-underline-offset:4px;font-weight:700}.concl select{min-height:40px;margin:0 2px}
+.rd{display:inline-flex;align-items:center;gap:6px;margin:0 4px;padding:2px 12px;min-height:40px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer}.rd input{width:18px;height:18px;accent-color:var(--pri)}
+.inp{min-height:44px;width:110px;font-size:16px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.paper{margin-top:8px;background:#fff;color:#111;border:1.5px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.fx-svg{width:100%;max-width:640px;display:block;margin:6px auto 0;background:var(--soft);border-radius:14px}
+.fx-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.fx-ctl input[type=range]{flex:1;min-width:160px;height:28px}
+.fx-pill{font-weight:900;font-size:18px;padding:2px 12px;border-radius:10px}
+.fx-lg{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:13px;color:var(--mute)}
+.fx-dot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:5px;flex:none}
+.fx-w[aria-pressed=true]{background:var(--pri-soft);border-color:var(--pri);color:var(--pri);font-weight:700}
+.fx-w{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
+.fx-mcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.fx-mc{background:var(--soft);border-radius:12px;padding:10px 14px;border:2.5px solid transparent}
+.fx-mc span{font-size:13px;color:var(--mute);display:block}.fx-mc b{font-size:24px}
+.fx-list{display:grid;gap:6px;margin-top:8px}
+.fx-r{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;text-align:start;width:100%}
+.fx-r b{margin-left:auto}
+.fx-log{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px}
+.fx-log b{font-weight:700}
+@media(hover:none){body{background-image:none}.hello{box-shadow:none}}
+@media(max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}aside.tip{position:static;order:-1}}
+@media(max-width:600px){.vt>tbody>tr{display:grid}.vt>tbody>tr>th{width:auto;text-align:start}.sent{font-size:16px}.slot{min-width:104px}}
+@media(prefers-reduced-motion:no-preference){.slot.full{animation:pop .25s ease}@keyframes pop{from{transform:scale(.9)}}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wang" viewBox="0 0 800 800"><defs>
+    <radialGradient id="wbg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFF6E5"/>
+      <stop offset="100%" stop-color="#FFD9B8"/>
+    </radialGradient>
+    <radialGradient id="wskin" cx="45%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#FFE3CC"/>
+      <stop offset="100%" stop-color="#F5C3A0"/>
+    </radialGradient>
+    <pattern id="wplaid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <rect width="44" height="44" fill="#2E3F78"/>
+      <rect x="0" y="20" width="44" height="3" fill="#5B74B8" opacity="0.8"/>
+      <rect x="20" y="0" width="3" height="44" fill="#5B74B8" opacity="0.8"/>
+      <rect x="0" y="34" width="44" height="1.5" fill="#4A61A0" opacity="0.6"/>
+      <rect x="34" y="0" width="1.5" height="44" fill="#4A61A0" opacity="0.6"/>
+    </pattern>
+    <clipPath id="wcirc"><circle cx="400" cy="400" r="380"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#wcirc)">
+    <rect width="800" height="800" fill="url(#wbg)"/>
+    <!-- sparkles -->
+    <g fill="#FFB347" opacity="0.7">
+      <path d="M120 200 l8 20 l20 8 l-20 8 l-8 20 l-8 -20 l-20 -8 l20 -8z"/>
+      <path d="M660 170 l6 15 l15 6 l-15 6 l-6 15 l-6 -15 l-15 -6 l15 -6z"/>
+      <path d="M680 470 l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5z"/>
+      <circle cx="140" cy="480" r="7"/><circle cx="610" cy="90" r="5"/>
+    </g>
+
+    <!-- body: blazer -->
+    <path d="M150 820 C160 700 230 640 330 620 L470 620 C570 640 640 700 650 820 Z" fill="url(#wplaid)" stroke="#1E2A55" stroke-width="6"/>
+    <!-- black shirt -->
+    <path d="M335 620 L465 620 L440 820 L360 820 Z" fill="#1C1C1E"/>
+    <!-- shirt collar -->
+    <path d="M345 612 L400 650 L380 690 Z" fill="#2A2A2D" stroke="#111" stroke-width="3"/>
+    <path d="M455 612 L400 650 L420 690 Z" fill="#2A2A2D" stroke="#111" stroke-width="3"/>
+    <circle cx="400" cy="705" r="6" fill="#55575E"/>
+    <circle cx="400" cy="760" r="6" fill="#55575E"/>
+    <!-- lapels -->
+    <path d="M330 620 L380 820 L300 820 L285 700 L320 690 Z" fill="url(#wplaid)" stroke="#1E2A55" stroke-width="5"/>
+    <path d="M470 620 L420 820 L500 820 L515 700 L480 690 Z" fill="url(#wplaid)" stroke="#1E2A55" stroke-width="5"/>
+    <!-- pocket square -->
+    <path d="M520 720 L575 712 L575 724 L522 732Z" fill="#8E86B5"/>
+
+    <!-- neck -->
+    <rect x="365" y="560" width="70" height="70" rx="20" fill="#F2BC98"/>
+
+    <!-- ears -->
+    <ellipse cx="208" cy="400" rx="34" ry="44" fill="#F5C3A0" stroke="#D99A78" stroke-width="4"/>
+    <ellipse cx="592" cy="400" rx="34" ry="44" fill="#F5C3A0" stroke="#D99A78" stroke-width="4"/>
+
+    <!-- face -->
+    <ellipse cx="400" cy="400" rx="195" ry="190" fill="url(#wskin)" stroke="#D99A78" stroke-width="5"/>
+
+    <!-- hair -->
+    <path d="M205 380
+             C190 250 260 150 380 140
+             C410 100 470 90 500 110
+             C480 120 470 135 468 150
+             C560 170 615 250 598 380
+             C585 330 565 290 540 270
+             C520 300 470 300 440 280
+             C430 300 380 305 350 290
+             C330 305 280 300 265 280
+             C240 300 215 340 205 380 Z"
+          fill="#1A1A1F" stroke="#0A0A0C" stroke-width="4" stroke-linejoin="round"/>
+    <!-- hair tuft & shine -->
+    <path d="M430 150 C440 100 480 80 520 85 C495 100 485 120 482 150 Z" fill="#1A1A1F"/>
+    <path d="M300 190 C340 165 390 160 430 168" stroke="#5A5F73" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- eyebrows -->
+    <path d="M285 340 Q325 322 360 338" stroke="#1A1A1F" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M440 338 Q475 322 515 340" stroke="#1A1A1F" stroke-width="10" fill="none" stroke-linecap="round"/>
+
+    <!-- smiling eyes -->
+    <path d="M290 395 Q322 360 355 395" stroke="#2B1D16" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M445 395 Q478 360 510 395" stroke="#2B1D16" stroke-width="10" fill="none" stroke-linecap="round"/>
+
+    <!-- blush -->
+    <ellipse cx="290" cy="455" rx="42" ry="24" fill="#FF8E8E" opacity="0.45"/>
+    <ellipse cx="510" cy="455" rx="42" ry="24" fill="#FF8E8E" opacity="0.45"/>
+
+    <!-- nose -->
+    <path d="M392 430 Q400 445 410 432" stroke="#D99A78" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+    <!-- big smile with teeth -->
+    <path d="M335 480 Q400 560 465 480 Z" fill="#8A2E2E" stroke="#5E1E1E" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M343 484 Q400 505 457 484 L452 494 Q400 512 348 494 Z" fill="#FFFFFF"/>
+    <path d="M372 510 Q400 524 428 510 Q400 500 372 510Z" fill="#E46A6A"/>
+  </g>
+  <circle cx="400" cy="400" r="380" fill="none" stroke="#2E3F78" stroke-width="12"/></symbol></svg>
+<div class="wrap">
+<header class="top">
+ <div><p class="kick">互動式摩擦力模擬實驗室｜補充資料</p><h1>王老師大補帖</h1><p style="margin:8px 0 0"><a href="./" style="color:var(--pri)">← 回到摩擦力模擬實驗室</a></p></div>
+ <div class="hello">
+  <div class="ava"><svg><use href="#wang"/></svg></div>
+  <div><p><b>王老師碎碎念：</b>這是補充給你的大補帖！拉拉看木塊，看看摩擦力和材質、重量、接觸面積有什麼關係。</p></div>
+ </div>
+</header>
+</div>
+<main class="wrap">
+<!-- 王老師大補帖 -->
+<section class="sec cur" id="s8">
+ <div class="card">
+  <h2><span class="no">★</span>摩擦係數與最大靜摩擦力 <small>平放、立放與砝碼</small></h2>
+  <p class="note" style="margin-top:-8px">拖動摩擦係數或點選材質，看看接觸面放大後的樣子；再按「拉動木塊」，注意彈簧秤的數字怎麼變化。</p>
+  <svg class="fx-svg" viewBox="0 0 360 240" role="img" aria-label="木塊、數位彈簧秤與接觸面放大圖">
+   <line x1="6" y1="78" x2="354" y2="78" id="fxGround" stroke-width="4"/>
+   <g id="fxMov">
+    <rect id="fxBlk" x="14" y="44" width="62" height="34" rx="4" fill="#d3d1c7" stroke="#5f5e5a"/>
+    <text id="fxBlkT" x="45" y="65" text-anchor="middle" font-size="12" fill="#2c2c2a">木塊</text>
+    <rect id="fxW2" x="30" y="30" width="30" height="14" rx="3" fill="#888780"/>
+    <line id="fxRope" x1="76" y1="60" x2="112" y2="60" stroke="#5f5e5a" stroke-width="1.5"/>
+    <rect id="fxBox" x="112" y="40" width="96" height="40" rx="6" fill="#2c2c2a" stroke-width="3"/>
+    <text x="160" y="53" text-anchor="middle" font-size="11" fill="#b4b2a9">彈簧秤</text>
+    <text id="fxRd" x="160" y="72" text-anchor="middle" font-size="17" font-weight="700" fill="#c0dd97">0.00 N</text>
+    <line x1="208" y1="60" x2="232" y2="60" stroke="#5f5e5a" stroke-width="1.5"/>
+    <text x="252" y="64" text-anchor="middle" font-size="12" fill="var(--mute)">拉 →</text>
+    <g id="fxPeak" style="display:none"><rect x="108" y="22" width="104" height="16" rx="4" fill="#fcebeb" stroke="#e24b4a"/><text x="160" y="34" text-anchor="middle" font-size="11" fill="#791f1f">最大靜摩擦力</text></g>
+   </g>
+   <text id="fxPh" x="8" y="14" font-size="13" fill="var(--mute)">按「拉動木塊」開始</text>
+   <text x="8" y="102" font-size="12" fill="var(--mute)">接觸面放大</text>
+   <rect x="6" y="110" width="348" height="124" rx="8" fill="none" stroke="var(--line)"/>
+   <clipPath id="fxCp"><rect x="7" y="111" width="346" height="122" rx="8"/></clipPath>
+   <g clip-path="url(#fxCp)"><path id="fxLow" stroke-width="1"/><path id="fxUp" fill="#d3d1c7" stroke="#5f5e5a"/></g>
+   <text id="fxArT" x="14" y="226" font-size="12" font-weight="700" fill="#2c2c2a"></text>
+   <text id="fxTip" x="346" y="226" text-anchor="end" font-size="12" font-weight="700"></text>
+  </svg>
+  <div class="fx-ctl"><label for="fxMu">動摩擦係數 μ</label><input type="range" id="fxMu" min="0.02" max="0.9" step="0.01" value="0.3"><span class="fx-pill" id="fxMuv">0.30</span></div>
+  <div class="fx-lg"><span><i class="fx-dot" style="background:#5dcaa5"></i>光滑（小於 0.15）</span><span><i class="fx-dot" style="background:#ef9f27"></i>中等（0.15～0.45）</span><span><i class="fx-dot" style="background:#e24b4a"></i>粗糙（大於 0.45）</span></div>
+  <div class="fx-ctl"><span>正向力</span><button class="fx-w" data-n="1" aria-pressed="true">1 個砝碼</button><button class="fx-w" data-n="2" aria-pressed="false">2 個砝碼</button></div>
+  <div class="fx-ctl"><span>接觸面積</span><button class="fx-w fx-a" data-a="big" aria-pressed="true">平放（面積大）</button><button class="fx-w fx-a" data-a="small" aria-pressed="false">立放（面積小）</button><button class="btn" id="fxGo" style="margin-left:auto">拉動木塊</button></div>
+  <div class="fx-mcs"><div class="fx-mc" id="fxMcs"><span>最大靜摩擦力</span><b id="fxFs">0.38 N</b></div><div class="fx-mc" id="fxMck"><span>動摩擦力（μ × N）</span><b id="fxFk">0.30 N</b></div></div>
+  <h3 style="margin-top:18px">我的拉動紀錄 <span class="note">（最多保留 6 筆，換放法比比看）</span></h3>
+  <div class="fx-list" id="fxLog"><p class="note" style="margin:0">還沒有紀錄，按「拉動木塊」試試看。</p></div>
+  <h3 style="margin-top:18px">材質與摩擦係數對照表 <span class="note">（點一下可套用）</span></h3>
+  <div class="fx-list" id="fxList"></div>
+  <p class="note">表中為動摩擦係數約略值，標「約」的是估計值；最大靜摩擦力以動摩擦力的 1.25 倍示意，實際比例依材質而異；1 個砝碼簡化為 1 牛頓。</p>
+ </div>
+ <aside class="tip">
+  <div class="who sm"><div class="ava"><svg><use href="#wang"/></svg></div><div><b>王老師碎碎念</b><span>補充：摩擦力的大小</span></div></div>
+  <div class="bx i">摩擦力的大小，和<strong>接觸面的粗糙程度（材質）</strong>、<strong>物體壓在接觸面上的力量（重量）</strong>都有關；接觸面積大小的影響很小。</div>
+  <div class="bx t">換成 2 個砝碼，摩擦係數沒變，摩擦力會變成幾倍？</div>
+  <div class="bx t">把木塊從平放改成立放，接觸面積變小了，彈簧秤的數字會變嗎？先猜猜看，再拉拉看。</div>
+  <div class="bx i">立放時接觸面積變小，但每一小塊地方<strong>壓得更用力</strong>；兩件事抵消，所以摩擦力<em>幾乎不變</em>。真的做實驗時，可能會差一點點，這是正常的誤差。</div>
+  <div class="bx i">拉的時候仔細看：木塊<em>剛要被拉動</em>那一下，彈簧秤的數字最大，叫做<strong>最大靜摩擦力</strong>；動起來以後，數字會變小一點，叫做<strong>動摩擦力</strong>。</div>
+  <div class="bx w">真的做實驗時，數字掉下來只要一瞬間，要盯著彈簧秤才看得到最大的那一下。這裡是故意放慢給你看的。</div>
+  <div class="bx i">「越粗糙，摩擦係數越大」是幫助理解的簡單說法。像橡膠輪胎摩擦力大，部分原因是橡膠會變形、黏住路面，不只是因為粗糙。</div>
+ </aside>
+</section>
+</main>
+<script>
+{
+const M=[["冰刀在冰上",0.02],["鐵氟龍（不沾鍋）",0.04],["木塊在玻璃上（約）",0.2],["木塊在木板上",0.3],["木塊在毛巾上（約）",0.5],["橡膠在乾柏油路",0.7],["木塊在粗砂紙上（約）",0.8]];
+const C={s:{f:'#5dcaa5',st:'#0f6e56',bg:'#e1f5ee',tx:'#04342c',n:'光滑，幾乎不卡'},m:{f:'#ef9f27',st:'#854f0b',bg:'#faeeda',tx:'#412402',n:'有些凹凸互相卡住'},r:{f:'#e24b4a',st:'#a32d2d',bg:'#fcebeb',tx:'#501313',n:'凹凸很大，卡得很緊'}};
+const R=1.25,lv=v=>v<0.15?C.s:v<=0.45?C.m:C.r,g=id=>document.getElementById(id);
+const mu=g('fxMu'),list=g('fxList'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let N=1,off=0,busy=false,AR='big';const logs=[];
+const seed=[];for(let i=0;i<80;i++)seed.push(((Math.sin(i*12.9898)*43758.5453)%1+1)%1);
+M.forEach(m=>{const c=lv(m[1]),d=document.createElement('button');d.type='button';d.className='fx-r';d.innerHTML='<i class="fx-dot" style="background:'+c.f+'"></i><span>'+m[0]+'</span><b>'+m[1].toFixed(2)+'</b>';d.onclick=()=>{if(!busy){mu.value=m[1];upd()}};list.appendChild(d)});
+function teeth(A,y0,dir,sh){const s=12;let p='M-40,'+(y0-dir*90);for(let i=-4;i<36;i++){const x=i*s+sh,h=A*(0.4+0.6*seed[(i+40)%80]);p+=' L'+x+','+y0+' L'+(x+s/2)+','+(y0+dir*h)}return p+' L420,'+y0+' L420,'+(y0-dir*90)+' Z'}
+function setF(F,col){const r=g('fxRd');r.textContent=F.toFixed(2)+' N';r.setAttribute('fill',col||'#c0dd97')}
+function ph(t,c){const e=g('fxPh');e.textContent=t;e.setAttribute('fill',c||'var(--mute)')}
+const hl=(id,col)=>{g(id).style.borderColor=col||'transparent'};
+function draw(){const v=+mu.value,c=lv(v),A=1+v*34;g('fxUp').setAttribute('d',teeth(A,162,1,off));const lo=g('fxLow');lo.setAttribute('d',teeth(A,184,-1,0));lo.setAttribute('fill',c.f);lo.setAttribute('stroke',c.st);g('fxGround').setAttribute('stroke',c.f)}
+function shape(){const big=AR==='big',b=g('fxBlk'),w=g('fxW2'),t=g('fxBlkT'),r=g('fxRope');
+ if(big){b.setAttribute('x',14);b.setAttribute('y',44);b.setAttribute('width',62);b.setAttribute('height',34);w.setAttribute('x',30);w.setAttribute('y',30);t.setAttribute('x',45);t.setAttribute('y',65);r.setAttribute('x1',76)}
+ else{b.setAttribute('x',40);b.setAttribute('y',16);b.setAttribute('width',24);b.setAttribute('height',62);w.setAttribute('x',37);w.setAttribute('y',2);t.setAttribute('x',52);t.setAttribute('y',52);r.setAttribute('x1',64)}
+ t.textContent=big?'木塊':'木';const a=g('fxArT');a.textContent=big?'平放：接觸面積大':'立放：接觸面積小'}
+function addLog(Fs,Fk){logs.unshift({mu:+mu.value,N,AR,Fs,Fk});if(logs.length>6)logs.pop();
+ g('fxLog').innerHTML=logs.map(l=>'<div class="fx-log"><span><i class="fx-dot" style="background:'+lv(l.mu).f+'"></i>μ '+l.mu.toFixed(2)+'</span><span>'+l.N+' 個砝碼</span><span>'+(l.AR==='big'?'平放（面積大）':'立放（面積小）')+'</span><span>最大 <b>'+l.Fs.toFixed(2)+' N</b></span><span>滑動 <b>'+l.Fk.toFixed(2)+' N</b></span></div>').join('')}
+function reset(){g('fxPeak').style.display='none';g('fxBox').setAttribute('stroke','none');hl('fxMcs');hl('fxMck')}
+function upd(){const v=+mu.value,c=lv(v),p=g('fxMuv');p.textContent=v.toFixed(2);p.style.background=c.bg;p.style.color=c.tx;mu.style.accentColor=c.f;
+ g('fxFk').textContent=(v*N).toFixed(2)+' N';g('fxFs').textContent=(v*N*R).toFixed(2)+' N';g('fxW2').style.display=N>1?'':'none';shape();
+ let b=0;M.forEach((m,i)=>{if(Math.abs(m[1]-v)<Math.abs(M[b][1]-v))b=i});
+ [...list.children].forEach((r,i)=>{const on=i===b,cc=lv(M[i][1]);r.style.border=on?'2.5px solid '+cc.f:'';r.style.background=on?cc.bg:'';r.style.color=on?cc.tx:'';r.setAttribute('aria-current',on?'true':'false')});
+ const t=g('fxTip');t.textContent=c.n;t.setAttribute('fill',c.tx);if(!busy){setF(0);ph('按「拉動木塊」開始');reset()}draw()}
+mu.addEventListener('input',upd);
+document.querySelectorAll('.fx-w[data-n]').forEach(b=>b.addEventListener('click',()=>{if(busy)return;N=+b.dataset.n;document.querySelectorAll('.fx-w[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()}));
+document.querySelectorAll('.fx-a').forEach(b=>b.addEventListener('click',()=>{if(busy)return;AR=b.dataset.a;document.querySelectorAll('.fx-a').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()}));
+function done(Fs,Fk){g('fxMov').removeAttribute('transform');off=0;busy=false;setF(0);reset();ph('最大 '+Fs.toFixed(2)+' N → 滑動 '+Fk.toFixed(2)+' N（'+(AR==='big'?'平放':'立放')+'）');addLog(Fs,Fk);draw()}
+g('fxGo').addEventListener('click',()=>{if(busy)return;busy=true;reset();const v=+mu.value,Fk=v*N,Fs=Fk*R,mv=g('fxMov');
+ if(rm){setF(Fk);hl('fxMcs','#e24b4a');hl('fxMck','#1d9e75');ph('最大 '+Fs.toFixed(2)+' N → 滑動 '+Fk.toFixed(2)+' N（'+(AR==='big'?'平放':'立放')+'）');addLog(Fs,Fk);busy=false;return}
+ const T1=1500,T2=1300,T3=2000,T4=1000+v*1200,t0=performance.now();
+ function f(t){const e=t-t0;
+  if(e<T1){setF(Fs*e/T1);ph('靜止中：拉力 = 靜摩擦力，一起變大')}
+  else if(e<T1+T2){const bl=Math.floor((e-T1)/220)%2===0;setF(Fs,'#f09595');g('fxBox').setAttribute('stroke',bl?'#e24b4a':'none');g('fxPeak').style.display='';hl('fxMcs','#e24b4a');ph('最大靜摩擦力 '+Fs.toFixed(2)+' N：快要被拉動了','#a32d2d')}
+  else if(e<T1+T2+T3){const k=(e-T1-T2)/T3,ea=1-Math.pow(1-k,2);g('fxBox').setAttribute('stroke','#e24b4a');setF(Fs-(Fs-Fk)*ea,'#fac775');mv.setAttribute('transform','translate('+(k*k*25)+',0)');off=k*k*20;draw();ph('木塊開始滑動：拉力慢慢變小','#b84f08')}
+  else{const k=Math.min(1,(e-T1-T2-T3)/T4);g('fxBox').setAttribute('stroke','none');g('fxPeak').style.display='none';hl('fxMcs');hl('fxMck','#1d9e75');mv.setAttribute('transform','translate('+(25+k*45)+',0)');setF(Fk);ph('滑動中：讀數穩定，等於動摩擦力 '+Fk.toFixed(2)+' N','#15784a');off=20+k*40;draw();
+   if(k>=1){setTimeout(()=>done(Fs,Fk),1800);return}}
+  requestAnimationFrame(f)}
+ requestAnimationFrame(f)});
+upd();
+}
+</script>
+</body>
+</html>

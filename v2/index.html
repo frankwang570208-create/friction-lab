@@ -172,6 +172,14 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
 .fx-log{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px}
 .fx-log b{font-weight:700}
 @media(hover:none){body{background-image:none}.hello{box-shadow:none}}
+.tab-ext{text-decoration:none;color:var(--pink);border-color:var(--pink)}
+.tr-story{background:var(--soft);border-radius:14px;padding:12px 16px;font-size:16px;margin-bottom:12px}
+.tr-svg{width:100%;display:block;border-radius:14px;background:#dcecf8;border:1.5px solid var(--line)}
+.tr-free{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+.tr-free label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.tr-free select{width:100%;color:var(--ink)}
+.tr-lab{font-weight:700;margin:14px 0 6px}
+.tr-sent select{min-width:120px}
+.mt td.ok{color:var(--ok);font-weight:700}.mt td.bad{color:var(--warn);font-weight:700}
 @media(max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}aside.tip{position:static;order:-1}}
 @media(max-width:600px){.vt>tbody>tr{display:grid}.vt>tbody>tr>th{width:auto;text-align:start}.sent{font-size:16px}.slot{min-width:104px}}
 @media(prefers-reduced-motion:no-preference){.slot.full{animation:pop .25s ease}@keyframes pop{from{transform:scale(.9)}}}
@@ -283,7 +291,7 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
 <nav class="tabs" aria-label="實驗步驟"><div class="wrap" id="tabs">
  <button class="tab" data-s="1">一 實驗目的</button><button class="tab" data-s="2">二 實驗假設</button>
  <button class="tab" data-s="3">三 變因設計</button><button class="tab" data-s="4">四 測量工具</button>
- <button class="tab" data-s="5">五 組裝與實驗</button><button class="tab" data-s="6">六 結果與結論</button><button class="tab" data-s="7">七 探究報告</button><button class="tab" data-s="8">王老師大補帖</button>
+ <button class="tab" data-s="5">五 組裝與實驗</button><button class="tab" data-s="6">六 結果與結論</button><button class="tab" data-s="7">七 探究報告</button><button class="tab" data-s="8">八 學習遷移</button><a class="tab tab-ext" href="bubutie.html" target="_blank" rel="noopener">王老師大補帖 ↗</a>
 </div></nav>
 
 <main class="wrap">
@@ -480,53 +488,53 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
  </aside>
 </section>
 
-<!-- 王老師大補帖 -->
+
+
+<!-- 八 學習遷移 -->
 <section class="sec" id="s8">
  <div class="card">
-  <h2><span class="no">★</span>王老師大補帖 <small>摩擦係數與最大靜摩擦力</small></h2>
-  <p class="note" style="margin-top:-8px">拖動摩擦係數或點選材質，看看接觸面放大後的樣子；再按「拉動木塊」，注意彈簧秤的數字怎麼變化。</p>
-  <svg class="fx-svg" viewBox="0 0 360 240" role="img" aria-label="木塊、數位彈簧秤與接觸面放大圖">
-   <line x1="6" y1="78" x2="354" y2="78" id="fxGround" stroke-width="4"/>
-   <g id="fxMov">
-    <rect id="fxBlk" x="14" y="44" width="62" height="34" rx="4" fill="#d3d1c7" stroke="#5f5e5a"/>
-    <text id="fxBlkT" x="45" y="65" text-anchor="middle" font-size="12" fill="#2c2c2a">木塊</text>
-    <rect id="fxW2" x="30" y="30" width="30" height="14" rx="3" fill="#888780"/>
-    <line id="fxRope" x1="76" y1="60" x2="112" y2="60" stroke="#5f5e5a" stroke-width="1.5"/>
-    <rect id="fxBox" x="112" y="40" width="96" height="40" rx="6" fill="#2c2c2a" stroke-width="3"/>
-    <text x="160" y="53" text-anchor="middle" font-size="11" fill="#b4b2a9">彈簧秤</text>
-    <text id="fxRd" x="160" y="72" text-anchor="middle" font-size="17" font-weight="700" fill="#c0dd97">0.00 N</text>
-    <line x1="208" y1="60" x2="232" y2="60" stroke="#5f5e5a" stroke-width="1.5"/>
-    <text x="252" y="64" text-anchor="middle" font-size="12" fill="var(--mute)">拉 →</text>
-    <g id="fxPeak" style="display:none"><rect x="108" y="22" width="104" height="16" rx="4" fill="#fcebeb" stroke="#e24b4a"/><text x="160" y="34" text-anchor="middle" font-size="11" fill="#791f1f">最大靜摩擦力</text></g>
-   </g>
-   <text id="fxPh" x="8" y="14" font-size="13" fill="var(--mute)">按「拉動木塊」開始</text>
-   <text x="8" y="102" font-size="12" fill="var(--mute)">接觸面放大</text>
-   <rect x="6" y="110" width="348" height="124" rx="8" fill="none" stroke="var(--line)"/>
-   <clipPath id="fxCp"><rect x="7" y="111" width="346" height="122" rx="8"/></clipPath>
-   <g clip-path="url(#fxCp)"><path id="fxLow" stroke-width="1"/><path id="fxUp" fill="#d3d1c7" stroke="#5f5e5a"/></g>
-   <text id="fxArT" x="14" y="226" font-size="12" font-weight="700" fill="#2c2c2a"></text>
-   <text id="fxTip" x="346" y="226" text-anchor="end" font-size="12" font-weight="700"></text>
-  </svg>
-  <div class="fx-ctl"><label for="fxMu">動摩擦係數 μ</label><input type="range" id="fxMu" min="0.02" max="0.9" step="0.01" value="0.3"><span class="fx-pill" id="fxMuv">0.30</span></div>
-  <div class="fx-lg"><span><i class="fx-dot" style="background:#5dcaa5"></i>光滑（小於 0.15）</span><span><i class="fx-dot" style="background:#ef9f27"></i>中等（0.15～0.45）</span><span><i class="fx-dot" style="background:#e24b4a"></i>粗糙（大於 0.45）</span></div>
-  <div class="fx-ctl"><span>正向力</span><button class="fx-w" data-n="1" aria-pressed="true">1 個砝碼</button><button class="fx-w" data-n="2" aria-pressed="false">2 個砝碼</button></div>
-  <div class="fx-ctl"><span>接觸面積</span><button class="fx-w fx-a" data-a="big" aria-pressed="true">平放（面積大）</button><button class="fx-w fx-a" data-a="small" aria-pressed="false">立放（面積小）</button><button class="btn" id="fxGo" style="margin-left:auto">拉動木塊</button></div>
-  <div class="fx-mcs"><div class="fx-mc" id="fxMcs"><span>最大靜摩擦力</span><b id="fxFs">0.38 N</b></div><div class="fx-mc" id="fxMck"><span>動摩擦力（μ × N）</span><b id="fxFk">0.30 N</b></div></div>
-  <h3 style="margin-top:18px">我的拉動紀錄 <span class="note">（最多保留 6 筆，換放法比比看）</span></h3>
-  <div class="fx-list" id="fxLog"><p class="note" style="margin:0">還沒有紀錄，按「拉動木塊」試試看。</p></div>
-  <h3 style="margin-top:18px">材質與摩擦係數對照表 <span class="note">（點一下可套用）</span></h3>
-  <div class="fx-list" id="fxList"></div>
-  <p class="note">表中為動摩擦係數約略值，標「約」的是估計值；最大靜摩擦力以動摩擦力的 1.25 倍示意，實際比例依材質而異；1 個砝碼簡化為 1 牛頓。</p>
+  <h2><span class="no">八</span>學習遷移 <small>溜滑梯情境挑戰</small></h2>
+  <div class="tr-story"><b>情境：</b>學校做了一個溜滑梯模型（斜坡長 25 公分、斜坡 30 度）。小朋友滑下來以後，常常衝過出口地墊，<b>撞到 30 公分處的圍欄</b>。請用摩擦力實驗學到的方法，想辦法讓小朋友停在安全區。</div>
+  <svg class="tr-svg" id="trScene" viewBox="0 0 640 300" role="img" aria-label="溜滑梯情境：滑梯、出口地墊、安全區與圍欄"></svg>
+  <div class="tr-free">
+   <label>滑梯表面<select id="trFs"></select></label>
+   <label>出口地墊<select id="trFm"></select></label>
+   <label>褲子布料<select id="trFp"></select></label>
+  </div>
+  <div class="row"><button class="btn ghosty" id="trPlay">▶ 看情境動畫（現在的設定）</button><span class="note">自由試試看：動畫用現在選的設定來算，不會記錄。</span></div>
+  <div class="fb" id="trFree"></div>
+
+  <h3 style="margin-top:22px">步驟 1　選變因</h3>
+  <p class="note" style="margin:0 0 8px">公平的實驗一次只改一個變因。你想改哪一個來解決問題？</p>
+  <div class="tr-lab">操縱變因（我要改變的）</div>
+  <div class="deps" id="trMv"></div>
+  <div class="tr-lab">應變變因（我要觀察的結果）</div>
+  <div class="deps" id="trRv"></div>
+  <div class="tr-lab">控制變因（要保持一樣的）</div>
+  <div class="out" id="trCv">先選好操縱變因，這裡會列出要保持一樣的條件。</div>
+  <div class="row"><button class="btn" id="trChk1">檢查變因</button></div>
+  <div class="fb" id="trFb1"></div>
+
+  <div id="trStep2" hidden>
+   <h3 style="margin-top:22px">步驟 2　先預測，再用模型驗證</h3>
+   <p class="note" style="margin:0 0 8px">其他條件都和原本一樣，只改 <b id="trMvName"></b>。每一種選項，小朋友會停在安全區，還是撞到圍欄？</p>
+   <table class="mt" id="trTbl"></table>
+   <div class="row"><button class="btn" id="trRun">▶ 用模型驗證</button><span class="note" id="trRunNote"></span></div>
+   <div class="fb" id="trFb2"></div>
+  </div>
+
+  <div id="trStep3" hidden>
+   <h3 style="margin-top:22px">步驟 3　寫出結論</h3>
+   <div class="sent tr-sent" id="trSent"></div>
+   <div class="row"><button class="btn" id="trChk3">檢查結論</button></div>
+   <div class="fb" id="trFb3"></div>
+  </div>
  </div>
  <aside class="tip">
-  <div class="who sm"><div class="ava"><svg><use href="#wang"/></svg></div><div><b>王老師碎碎念</b><span>補充：摩擦力的大小</span></div></div>
-  <div class="bx i">摩擦力的大小，和<strong>接觸面的粗糙程度（材質）</strong>、<strong>物體壓在接觸面上的力量（重量）</strong>都有關；接觸面積大小的影響很小。</div>
-  <div class="bx t">換成 2 個砝碼，摩擦係數沒變，摩擦力會變成幾倍？</div>
-  <div class="bx t">把木塊從平放改成立放，接觸面積變小了，彈簧秤的數字會變嗎？先猜猜看，再拉拉看。</div>
-  <div class="bx i">立放時接觸面積變小，但每一小塊地方<strong>壓得更用力</strong>；兩件事抵消，所以摩擦力<em>幾乎不變</em>。真的做實驗時，可能會差一點點，這是正常的誤差。</div>
-  <div class="bx i">拉的時候仔細看：木塊<em>剛要被拉動</em>那一下，彈簧秤的數字最大，叫做<strong>最大靜摩擦力</strong>；動起來以後，數字會變小一點，叫做<strong>動摩擦力</strong>。</div>
-  <div class="bx w">真的做實驗時，數字掉下來只要一瞬間，要盯著彈簧秤才看得到最大的那一下。這裡是故意放慢給你看的。</div>
-  <div class="bx i">「越粗糙，摩擦係數越大」是幫助理解的簡單說法。像橡膠輪胎摩擦力大，部分原因是橡膠會變形、黏住路面，不只是因為粗糙。</div>
+  <div class="who sm"><div class="ava"><svg><use href="#wang"/></svg></div><div><b>王老師碎碎念</b><span>把學到的用在生活裡</span></div></div>
+  <div class="bx i">溜滑梯和硬幣實驗很像：<strong>滑梯表面</strong>就像坡道上的材質，<strong>出口地墊</strong>就像坡道底下的桌面，<strong>小朋友</strong>就像硬幣。</div>
+  <div class="bx t">硬幣實驗裡，哪一種材質讓硬幣滑得最近？換到溜滑梯，你覺得要換成什麼材質？</div>
+  <div class="bx" id="trTip"></div>
  </aside>
 </section>
 
@@ -990,51 +998,102 @@ SECS.forEach(x=>io.observe(x));markTab('1');
 
 
 
+window.__setDone=(n,v)=>{S.done[n]=v;tabs5()};
 renderP();renderH();renderG();renderM();refresh();upd5();upd67();
 }
 </script>
 <script>
 {
-const M=[["冰刀在冰上",0.02],["鐵氟龍（不沾鍋）",0.04],["木塊在玻璃上（約）",0.2],["木塊在木板上",0.3],["木塊在毛巾上（約）",0.5],["橡膠在乾柏油路",0.7],["木塊在粗砂紙上（約）",0.8]];
-const C={s:{f:'#5dcaa5',st:'#0f6e56',bg:'#e1f5ee',tx:'#04342c',n:'光滑，幾乎不卡'},m:{f:'#ef9f27',st:'#854f0b',bg:'#faeeda',tx:'#412402',n:'有些凹凸互相卡住'},r:{f:'#e24b4a',st:'#a32d2d',bg:'#fcebeb',tx:'#501313',n:'凹凸很大，卡得很緊'}};
-const R=1.25,lv=v=>v<0.15?C.s:v<=0.45?C.m:C.r,g=id=>document.getElementById(id);
-const mu=g('fxMu'),list=g('fxList'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let N=1,off=0,busy=false,AR='big';const logs=[];
-const seed=[];for(let i=0;i<80;i++)seed.push(((Math.sin(i*12.9898)*43758.5453)%1+1)%1);
-M.forEach(m=>{const c=lv(m[1]),d=document.createElement('button');d.type='button';d.className='fx-r';d.innerHTML='<i class="fx-dot" style="background:'+c.f+'"></i><span>'+m[0]+'</span><b>'+m[1].toFixed(2)+'</b>';d.onclick=()=>{if(!busy){mu.value=m[1];upd()}};list.appendChild(d)});
-function teeth(A,y0,dir,sh){const s=12;let p='M-40,'+(y0-dir*90);for(let i=-4;i<36;i++){const x=i*s+sh,h=A*(0.4+0.6*seed[(i+40)%80]);p+=' L'+x+','+y0+' L'+(x+s/2)+','+(y0+dir*h)}return p+' L420,'+y0+' L420,'+(y0-dir*90)+' Z'}
-function setF(F,col){const r=g('fxRd');r.textContent=F.toFixed(2)+' N';r.setAttribute('fill',col||'#c0dd97')}
-function ph(t,c){const e=g('fxPh');e.textContent=t;e.setAttribute('fill',c||'var(--mute)')}
-const hl=(id,col)=>{g(id).style.borderColor=col||'transparent'};
-function draw(){const v=+mu.value,c=lv(v),A=1+v*34;g('fxUp').setAttribute('d',teeth(A,162,1,off));const lo=g('fxLow');lo.setAttribute('d',teeth(A,184,-1,0));lo.setAttribute('fill',c.f);lo.setAttribute('stroke',c.st);g('fxGround').setAttribute('stroke',c.f)}
-function shape(){const big=AR==='big',b=g('fxBlk'),w=g('fxW2'),t=g('fxBlkT'),r=g('fxRope');
- if(big){b.setAttribute('x',14);b.setAttribute('y',44);b.setAttribute('width',62);b.setAttribute('height',34);w.setAttribute('x',30);w.setAttribute('y',30);t.setAttribute('x',45);t.setAttribute('y',65);r.setAttribute('x1',76)}
- else{b.setAttribute('x',40);b.setAttribute('y',16);b.setAttribute('width',24);b.setAttribute('height',62);w.setAttribute('x',37);w.setAttribute('y',2);t.setAttribute('x',52);t.setAttribute('y',52);r.setAttribute('x1',64)}
- t.textContent=big?'木塊':'木';const a=g('fxArT');a.textContent=big?'平放：接觸面積大':'立放：接觸面積小'}
-function addLog(Fs,Fk){logs.unshift({mu:+mu.value,N,AR,Fs,Fk});if(logs.length>6)logs.pop();
- g('fxLog').innerHTML=logs.map(l=>'<div class="fx-log"><span><i class="fx-dot" style="background:'+lv(l.mu).f+'"></i>μ '+l.mu.toFixed(2)+'</span><span>'+l.N+' 個砝碼</span><span>'+(l.AR==='big'?'平放（面積大）':'立放（面積小）')+'</span><span>最大 <b>'+l.Fs.toFixed(2)+' N</b></span><span>滑動 <b>'+l.Fk.toFixed(2)+' N</b></span></div>').join('')}
-function reset(){g('fxPeak').style.display='none';g('fxBox').setAttribute('stroke','none');hl('fxMcs');hl('fxMck')}
-function upd(){const v=+mu.value,c=lv(v),p=g('fxMuv');p.textContent=v.toFixed(2);p.style.background=c.bg;p.style.color=c.tx;mu.style.accentColor=c.f;
- g('fxFk').textContent=(v*N).toFixed(2)+' N';g('fxFs').textContent=(v*N*R).toFixed(2)+' N';g('fxW2').style.display=N>1?'':'none';shape();
- let b=0;M.forEach((m,i)=>{if(Math.abs(m[1]-v)<Math.abs(M[b][1]-v))b=i});
- [...list.children].forEach((r,i)=>{const on=i===b,cc=lv(M[i][1]);r.style.border=on?'2.5px solid '+cc.f:'';r.style.background=on?cc.bg:'';r.style.color=on?cc.tx:'';r.setAttribute('aria-current',on?'true':'false')});
- const t=g('fxTip');t.textContent=c.n;t.setAttribute('fill',c.tx);if(!busy){setF(0);ph('按「拉動木塊」開始');reset()}draw()}
-mu.addEventListener('input',upd);
-document.querySelectorAll('.fx-w[data-n]').forEach(b=>b.addEventListener('click',()=>{if(busy)return;N=+b.dataset.n;document.querySelectorAll('.fx-w[data-n]').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()}));
-document.querySelectorAll('.fx-a').forEach(b=>b.addEventListener('click',()=>{if(busy)return;AR=b.dataset.a;document.querySelectorAll('.fx-a').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()}));
-function done(Fs,Fk){g('fxMov').removeAttribute('transform');off=0;busy=false;setF(0);reset();ph('最大 '+Fs.toFixed(2)+' N → 滑動 '+Fk.toFixed(2)+' N（'+(AR==='big'?'平放':'立放')+'）');addLog(Fs,Fk);draw()}
-g('fxGo').addEventListener('click',()=>{if(busy)return;busy=true;reset();const v=+mu.value,Fk=v*N,Fs=Fk*R,mv=g('fxMov');
- if(rm){setF(Fk);hl('fxMcs','#e24b4a');hl('fxMck','#1d9e75');ph('最大 '+Fs.toFixed(2)+' N → 滑動 '+Fk.toFixed(2)+' N（'+(AR==='big'?'平放':'立放')+'）');addLog(Fs,Fk);busy=false;return}
- const T1=1500,T2=1300,T3=2000,T4=1000+v*1200,t0=performance.now();
- function f(t){const e=t-t0;
-  if(e<T1){setF(Fs*e/T1);ph('靜止中：拉力 = 靜摩擦力，一起變大')}
-  else if(e<T1+T2){const bl=Math.floor((e-T1)/220)%2===0;setF(Fs,'#f09595');g('fxBox').setAttribute('stroke',bl?'#e24b4a':'none');g('fxPeak').style.display='';hl('fxMcs','#e24b4a');ph('最大靜摩擦力 '+Fs.toFixed(2)+' N：快要被拉動了','#a32d2d')}
-  else if(e<T1+T2+T3){const k=(e-T1-T2)/T3,ea=1-Math.pow(1-k,2);g('fxBox').setAttribute('stroke','#e24b4a');setF(Fs-(Fs-Fk)*ea,'#fac775');mv.setAttribute('transform','translate('+(k*k*25)+',0)');off=k*k*20;draw();ph('木塊開始滑動：拉力慢慢變小','#b84f08')}
-  else{const k=Math.min(1,(e-T1-T2-T3)/T4);g('fxBox').setAttribute('stroke','none');g('fxPeak').style.display='none';hl('fxMcs');hl('fxMck','#1d9e75');mv.setAttribute('transform','translate('+(25+k*45)+',0)');setF(Fk);ph('滑動中：讀數穩定，等於動摩擦力 '+Fk.toFixed(2)+' N','#15784a');off=20+k*40;draw();
-   if(k>=1){setTimeout(()=>done(Fs,Fk),1800);return}}
-  requestAnimationFrame(f)}
- requestAnimationFrame(f)});
-upd();
+const g=id=>document.getElementById(id);
+const V={
+ s:{n:'滑梯表面材質',o:[['塑膠板（很光滑）',0.12,'#7fbbea'],['木板',0.30,'#c8935a'],['橡膠墊（粗糙）',0.45,'#4a4a4a']],d:0},
+ m:{n:'出口地墊材質',o:[['塑膠板（很光滑）',0.12,'#7fbbea'],['木板',0.30,'#c8935a'],['人工草皮',0.50,'#4caf50'],['橡膠地墊（粗糙）',0.75,'#4a4a4a']],d:0},
+ p:{n:'褲子的布料',o:[['尼龍運動褲（很滑）',0.8,'#2453d6'],['棉質褲',1.0,'#8d8d8d'],['牛仔褲（粗糙）',1.2,'#35507e']],d:1}};
+const RV=[['d','滑出去的距離（停在哪裡）'],['a','滑梯的角度'],['f','圍欄的位置'],['h','小朋友的身高']];
+const L=25,FENCE=30,PX=7,X0=230,Y0=250,AN=30*Math.PI/180,TX=X0-L*PX*Math.cos(AN),TY=Y0-L*PX*Math.sin(AN);
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const T={mv:null,rv:null,ok1:false,pred:{},res:null,busy:false};
+function dist(si,mi,pi){const k=V.p.o[pi][1],m1=V.s.o[si][1]*k,m2=V.m.o[mi][1]*k,a=Math.sin(AN)-m1*Math.cos(AN);return a<=0?0:Math.round(L*a/m2*10)/10}
+const safe=d=>d<=FENCE;
+const tip=(cls,html)=>{const b=g('trTip');b.className='bx '+(cls||'');b.innerHTML=html||''};
+function fb(id,cls,t){const e=g(id);e.className='fb '+(cls||'');e.textContent=t||''}
+function scene(si,mi,pi,pos,msg){
+ const sc=V.s.o[si][2],mc=V.m.o[mi][2],pc=V.p.o[pi][2];
+ let h=`<rect x="0" y="0" width="640" height="300" fill="#dcecf8"/><path d="M0 225 Q160 185 330 215 T640 200 V300 H0Z" fill="#a8d08d"/><rect x="0" y="${Y0}" width="640" height="50" fill="#7cb85a"/>`;
+ h+=`<rect x="${X0}" y="${Y0-62}" width="${FENCE*PX}" height="62" fill="#8fd18f" fill-opacity=".35"/><text x="${X0+FENCE*PX/2}" y="${Y0-68}" text-anchor="middle" font-size="15" fill="#1f6b33" font-weight="700">安全區</text>`;
+ for(let i=0;i<6;i++){const y=TY+(Y0-TY)*i/5;h+=`<line x1="${TX-22}" y1="${y}" x2="${TX}" y2="${y}" stroke="#4b3fa8" stroke-width="4"/>`}
+ h+=`<line x1="${TX-22}" y1="${TY-4}" x2="${TX-22}" y2="${Y0}" stroke="#4b3fa8" stroke-width="5"/><line x1="${TX}" y1="${TY-4}" x2="${TX}" y2="${Y0}" stroke="#4b3fa8" stroke-width="5"/>`;
+ h+=`<line x1="${TX}" y1="${TY}" x2="${X0}" y2="${Y0}" stroke="#e08a2c" stroke-width="12" stroke-linecap="round"/><line x1="${TX}" y1="${TY-5}" x2="${X0}" y2="${Y0-5}" stroke="${sc}" stroke-width="7" stroke-linecap="round"/>`;
+ h+=`<text x="${(TX+X0)/2-30}" y="${(TY+Y0)/2-22}" text-anchor="middle" font-size="15" font-weight="700" fill="#33415c" transform="rotate(30 ${(TX+X0)/2-30} ${(TY+Y0)/2-22})">滑梯表面：${V.s.o[si][0].replace(/（.*）/,'')}</text>`;
+ h+=`<text x="${X0-40}" y="${Y0-8}" font-size="15" fill="#33415c">30°</text>`;
+ h+=`<rect x="${X0}" y="${Y0-7}" width="${50*PX}" height="9" rx="2" fill="${mc}" stroke="rgb(0 0 0/.25)"/>`;
+ for(let c=0;c<=50;c+=5){const x=X0+c*PX;h+=`<line x1="${x}" y1="${Y0+2}" x2="${x}" y2="${Y0+(c%10?8:13)}" stroke="#1d2433"/>`;if(c%10===0)h+=`<text x="${x}" y="${Y0+28}" text-anchor="middle" font-size="14" fill="#1d2433">${c}</text>`}
+ h+=`<text x="${X0+4}" y="${Y0+44}" font-size="15" font-weight="700" fill="#1d2433">出口地墊：${V.m.o[mi][0].replace(/（.*）/,'')}（公分）</text>`;
+ const fx=X0+FENCE*PX;for(let i=0;i<5;i++)h+=`<rect x="${fx+i*7}" y="${Y0-46}" width="5" height="46" rx="2" fill="#d2452b"/>`;
+ h+=`<rect x="${fx-2}" y="${Y0-38}" width="38" height="5" fill="#d2452b"/><rect x="${fx-2}" y="${Y0-18}" width="38" height="5" fill="#d2452b"/><text x="${fx+42}" y="${Y0-22}" font-size="14" font-weight="700" fill="#a3281a">圍欄（30 公分）</text>`;
+ const p=pos||{x:TX+8,y:TY-4,r:-30};
+ h+=`<g transform="translate(${p.x} ${p.y}) rotate(${p.r})"><rect x="-10" y="-14" width="22" height="9" rx="4" fill="${pc}"/><rect x="-8" y="-32" width="14" height="19" rx="4" fill="#d9434b"/><circle cx="-1" cy="-41" r="9" fill="#f6c99b"/><path d="M-10 -44a9 9 0 0 1 18 0z" fill="#3a2a1a"/><line x1="6" y1="-26" x2="15" y2="-20" stroke="#f6c99b" stroke-width="4" stroke-linecap="round"/></g>`;
+ if(msg)h+=`<g><rect x="${msg.x-58}" y="${msg.y-22}" width="116" height="28" rx="8" fill="${msg.c}" /><text x="${msg.x}" y="${msg.y-3}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${msg.t}</text></g>`;
+ g('trScene').innerHTML=h}
+function posAt(u,d){const end=Math.min(d,FENCE-1.5);
+ if(u<0.45){const k=u/0.45,e=k*k;return{x:TX+8+(X0-TX-8)*e,y:TY-4+(Y0-TY)*e,r:-30}}
+ const k=(u-0.45)/0.55,e=1-(1-k)*(1-k);return{x:X0+end*PX*e,y:Y0-6,r:0}}
+function play(si,mi,pi,done){const d=dist(si,mi,pi),fin=()=>{const s=safe(d),x=X0+Math.min(d,FENCE-1.5)*PX;
+  scene(si,mi,pi,posAt(1,d),s?{x:Math.max(X0+60,x),y:Y0-70,c:'#15784a',t:`停在 ${d} 公分`}:{x:X0+FENCE*PX-30,y:Y0-78,c:'#c0392b',t:'碰！撞到圍欄'});done&&done(d)};
+ if(d===0){scene(si,mi,pi,null,{x:TX+60,y:TY-20,c:'#b84f08',t:'卡在滑梯上'});return done&&done(d)}
+ if(rm)return fin();const t0=performance.now(),D=1900;
+ const st=t=>{const u=Math.min(1,(t-t0)/D);scene(si,mi,pi,posAt(u,d));if(u<1)requestAnimationFrame(st);else fin()};requestAnimationFrame(st)}
+const fill=(id,k)=>{g(id).innerHTML=V[k].o.map((o,i)=>`<option value="${i}"${i===V[k].d?' selected':''}>${o[0]}${i===V[k].d?'（原本）':''}</option>`).join('')};
+fill('trFs','s');fill('trFm','m');fill('trFp','p');
+const cur=()=>[+g('trFs').value,+g('trFm').value,+g('trFp').value];
+['trFs','trFm','trFp'].forEach(id=>g(id).addEventListener('change',()=>{if(!T.busy){scene(...cur());fb('trFree')}}));
+g('trPlay').addEventListener('click',()=>{if(T.busy)return;T.busy=true;const c=cur();play(...c,d=>{T.busy=false;
+ fb('trFree',safe(d)?'ok':'warn',d===0?'小朋友卡在滑梯上滑不下來，太粗糙也不好玩喔。':safe(d)?`這個設定會停在 ${d} 公分，在安全區內。`:`這個設定算出來會滑到約 ${d} 公分，超過 30 公分，會撞到圍欄。`)})});
+g('trMv').innerHTML=Object.keys(V).map(k=>`<button class="dep" data-k="${k}" aria-pressed="false">${V[k].n}</button>`).join('');
+g('trRv').innerHTML=RV.map(r=>`<button class="dep" data-k="${r[0]}" aria-pressed="false">${r[1]}</button>`).join('');
+function cvText(){if(!T.mv)return'先選好操縱變因，這裡會列出要保持一樣的條件。';
+ const o=Object.keys(V).filter(k=>k!==T.mv).map(k=>`${V[k].n}（${V[k].o[V[k].d][0].replace(/（.*）/,'')}）`);
+ return [...o,'滑梯角度 30 度','滑梯長度 25 公分','同一個小朋友','從滑梯頂端坐著輕輕滑下'].join('、')}
+function reset2(){T.ok1=false;T.pred={};T.res=null;g('trStep2').hidden=true;g('trStep3').hidden=true;fb('trFb1');fb('trFb2');fb('trFb3')}
+g('trMv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||T.busy)return;T.mv=b.dataset.k;
+ g('trMv').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));g('trCv').textContent=cvText();g('trCv').classList.add('fill');reset2();
+ tip('i',`你選了改變<strong>${V[T.mv].n}</strong>。那其他兩個就要保持和原本一樣，才是公平的比較。`)});
+g('trRv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||T.busy)return;T.rv=b.dataset.k;
+ g('trRv').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));reset2()});
+g('trChk1').addEventListener('click',()=>{if(T.busy)return;
+ if(!T.mv||!T.rv)return fb('trFb1','warn','操縱變因和應變變因都要各選一個喔。');
+ const why={a:'滑梯的角度是我們不改的條件（控制變因），不是要觀察的結果。',f:'圍欄的位置是固定的，它是用來判斷安不安全的標準，不是結果。',h:'小朋友的身高不會因為換材質而改變，它不是結果。'};
+ if(T.rv!=='d'){tip('w','想一想：我們想知道小朋友<strong>會不會撞到圍欄</strong>，要量的是什麼？');return fb('trFb1','warn',why[T.rv])}
+ T.ok1=true;fb('trFb1','ok',`變因設計正確！操縱變因是「${V[T.mv].n}」，應變變因是「滑出去的距離」，其他條件都保持一樣。`);
+ tip('t','先別急著驗證！根據硬幣實驗的經驗，猜猜看每一種選項，小朋友會停在哪裡？');renderTbl();g('trStep2').hidden=false;g('trStep3').hidden=true});
+function base(){return[V.s.d,V.m.d,V.p.d]}
+function idxFor(i){const b=base(),k=Object.keys(V).indexOf(T.mv);b[k]=i;return b}
+function renderTbl(){const o=V[T.mv].o;g('trMvName').textContent=V[T.mv].n;
+ g('trTbl').innerHTML=`<thead><tr><th>${V[T.mv].n}</th><th>我的預測</th><th>模型結果</th><th>預測</th></tr></thead><tbody>`+o.map((x,i)=>{const r=T.res&&T.res[i];
+  return `<tr><td>${x[0]}${i===V[T.mv].d?'（原本）':''}</td><td><select data-i="${i}" aria-label="${x[0]}的預測"><option value="">（選一個）</option><option value="s"${T.pred[i]==='s'?' selected':''}>停在安全區</option><option value="c"${T.pred[i]==='c'?' selected':''}>撞到圍欄</option></select></td>`+
+  (r==null?'<td>—</td><td></td>':`<td>${r===0?'卡在滑梯上':safe(r)?`停在 ${r} 公分`:`約 ${r} 公分（撞到圍欄）`}</td>`+((T.pred[i]==='s')===safe(r)?'<td class="ok">✓ 對了</td>':'<td class="bad">✗ 再想想</td>'))+'</tr>'}).join('')+'</tbody>'}
+g('trTbl').addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;T.pred[s.dataset.i]=s.value;fb('trFb2')});
+g('trRun').addEventListener('click',()=>{if(T.busy)return;const o=V[T.mv].o;
+ if(o.some((_,i)=>!T.pred[i]))return fb('trFb2','warn','每一種選項都要先寫下預測，才能用模型驗證。');
+ T.busy=true;T.res=[];let i=0;g('trScene').scrollIntoView({block:'nearest'});
+ const next=()=>{if(i>=o.length){T.busy=false;renderTbl();g('trRunNote').textContent='';summary();return}
+  g('trRunNote').textContent=`驗證中：${o[i][0]}（${i+1}/${o.length}）`;play(...idxFor(i),d=>{T.res[i]=d;renderTbl();i++;setTimeout(next,rm?0:900)})};next()});
+function summary(){const o=V[T.mv].o,ok=o.filter((_,i)=>(T.pred[i]==='s')===safe(T.res[i])).length;
+ fb('trFb2',ok===o.length?'ok':'warn',`你預測對了 ${ok}／${o.length} 個。`+(ok===o.length?'太厲害了！':'沒關係，科學家也常常猜錯，重點是看數據修正想法。'));
+ tip('t','看看表格：越粗糙的選項，小朋友滑出去的距離是變遠還是變近？');renderSent();g('trStep3').hidden=false}
+function renderSent(){const o=V[T.mv].o;
+ g('trSent').innerHTML=`<span>${V[T.mv].n}越</span><select id="trC1" aria-label="粗糙或光滑"><option value="">（選一個）</option><option value="r">粗糙</option><option value="m">光滑</option></select><span>，小朋友滑出去的距離越</span><select id="trC2" aria-label="遠或近"><option value="">（選一個）</option><option value="f">遠</option><option value="n">近</option></select><span>。要讓小朋友停在安全區，可以</span><select id="trC3" aria-label="怎麼改"><option value="">（選一個）</option>${o.map((x,i)=>`<option value="${i}">把${V[T.mv].n.replace('材質','').replace('的布料','')}換成${x[0].replace(/（.*）/,'')}</option>`).join('')}<option value="x">都不夠安全，要改別的變因</option></select><span>。</span>`}
+g('trChk3').addEventListener('click',()=>{const c1=g('trC1').value,c2=g('trC2').value,c3=g('trC3').value;
+ if(!c1||!c2||!c3)return fb('trFb3','warn','三個空格都要選喔。');
+ const dir=(c1==='r'&&c2==='n')||(c1==='m'&&c2==='f'),safes=V[T.mv].o.map((_,i)=>i).filter(i=>T.res[i]>0&&safe(T.res[i]));
+ const fix=safes.length?safes.includes(+c3)&&c3!=='x':c3==='x';
+ if(!dir){tip('w','回去看模型結果：最粗糙的那一個，距離是最遠還是最近？');return fb('trFb3','warn','前半句的方向不對，再對照一下表格裡的距離。')}
+ if(!fix){tip('w',safes.length?'找找看表格裡，哪一個選項的結果是「停在安全區」？':'表格裡每一個選項都撞到圍欄了，只換這個變因夠嗎？');return fb('trFb3','warn','後半句再想想：要選真的能讓小朋友停在安全區的做法。')}
+ fb('trFb3','ok','結論正確！你把硬幣實驗學到的「接觸面越粗糙，摩擦力越大，滑得越近」用在溜滑梯上了。'+(safes.length?'':'這次發現只換褲子還不夠，可以回去試試看改地墊或滑梯表面。'));
+ tip('k','學習遷移完成！生活中的溜滑梯，出口常鋪粗糙的橡膠地墊，就是用摩擦力讓小朋友安全停下來。');window.__setDone&&window.__setDone(8,true)});
+scene(V.s.d,V.m.d,V.p.d);tip('i','先按「看情境動畫」，看看原本的溜滑梯有什麼問題。');
 }
 </script>
+
 </body>
 </html>
