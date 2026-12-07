@@ -171,6 +171,10 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
 .fx-r b{margin-left:auto}
 .fx-log{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px}
 .fx-log b{font-weight:700}
+.sec:not(.show){display:none}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1.5px dashed var(--line)}
+.pager .btn{flex:1;max-width:240px}.pager .btn:only-child{margin-left:auto}
+@media(hover:none){body{background-image:none}.hello{box-shadow:none}}
 @media(max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}aside.tip{position:static;order:-1}}
 @media(max-width:600px){.vt>tbody>tr{display:grid}.vt>tbody>tr>th{width:auto;text-align:start}.sent{font-size:16px}.slot{min-width:104px}}
 @media(prefers-reduced-motion:no-preference){.slot.full{animation:pop .25s ease}@keyframes pop{from{transform:scale(.9)}}}
@@ -969,23 +973,24 @@ $('#cpT').addEventListener('click',async()=>{render7();const txt=$('#rep').inner
  try{await navigator.clipboard.writeText(txt);fb('#fb7','ok','純文字已複製！')}catch(_){selCopy()?fb('#fb7','ok','已複製！'):fb('#fb7','warn',cpFail)}});
 function upd67(){render6();render7()}
 let q67=0;const sched=()=>{if(!q67)q67=requestAnimationFrame(()=>{q67=0;upd67()})};
-['input','change','click'].forEach(t=>document.addEventListener(t,e=>{const x=e.target;if(x&&x.closest&&x.closest('nav.tabs,#s8'))return;sched()}));
+['input','change','click'].forEach(t=>document.addEventListener(t,e=>{const x=e.target;if(x&&x.closest&&x.closest('nav.tabs,#s8,.pager'))return;sched()}));
 
 /* 分頁與捲動 */
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const tabW=$('#tabs');let curN='',jumpTo='',jumpT=0;
-function markTab(n){if(n===curN)return;curN=n;
- $$('.sec').forEach(s=>s.classList.toggle('cur',s.id==='s'+n));
- $$('.tab[data-s]').forEach(t=>{const on=t.dataset.s===n;t.classList.toggle('on',on);
-  if(on){const l=t.offsetLeft-tabW.offsetLeft,r=l+t.offsetWidth,vl=tabW.scrollLeft,vw=tabW.clientWidth;
-   if(l<vl+8||r>vl+vw-8)tabW.scrollTo({left:Math.max(0,l-(vw-t.offsetWidth)/2),behavior:'auto'})}})}
-$$('.tab[data-s]').forEach(t=>t.addEventListener('click',()=>{const n=t.dataset.s,sec=$('#s'+n);
- jumpTo=n;clearTimeout(jumpT);jumpT=setTimeout(()=>{jumpTo=''},1200);markTab(n);
- const y=sec.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0);
- window.scrollTo({top:Math.max(0,y),behavior:rm?'auto':'smooth'})}));
-addEventListener('scrollend',()=>{jumpTo=''});
-const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting||jumpTo)return;markTab(en.target.id.slice(1))}),{rootMargin:'-35% 0px -60% 0px'});
-$$('.sec').forEach(s=>io.observe(s));
+const tabW=$('#tabs'),SECS=$$('.sec'),NAMES=$$('.tab[data-s]').map(t=>t.textContent.trim());let curN='';
+function show(n){const sec=$('#s'+n);if(!sec)return;const first=!curN;curN=n;
+ SECS.forEach(x=>{const on=x===sec;x.classList.toggle('show',on);x.classList.toggle('cur',on)});
+ $$('.tab[data-s]').forEach(t=>{const on=t.dataset.s===n;t.classList.toggle('on',on);t.setAttribute('aria-current',on?'page':'false');
+  if(on){const l=t.offsetLeft-tabW.offsetLeft,vl=tabW.scrollLeft,vw=tabW.clientWidth;
+   if(l<vl+8||l+t.offsetWidth>vl+vw-8)tabW.scrollLeft=Math.max(0,l-(vw-t.offsetWidth)/2)}});
+ if(!first){const nav=$('nav.tabs'),y=nav.offsetTop;if(scrollY>y)window.scrollTo(0,y)}}
+$$('.tab[data-s]').forEach(t=>t.addEventListener('click',()=>show(t.dataset.s)));
+SECS.forEach((sec,i)=>{const pg=document.createElement('div');pg.className='pager';
+ if(i>0){const b=document.createElement('button');b.type='button';b.className='btn ghosty';b.textContent='← '+NAMES[i-1];b.onclick=()=>show(SECS[i-1].id.slice(1));pg.appendChild(b)}
+ if(i<SECS.length-1){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=NAMES[i+1]+' →';b.onclick=()=>show(SECS[i+1].id.slice(1));pg.appendChild(b)}
+ sec.querySelector('.card').appendChild(pg)});
+show('1');
+
 
 
 renderP();renderH();renderG();renderM();refresh();upd5();upd67();
