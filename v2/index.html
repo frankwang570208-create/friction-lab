@@ -174,7 +174,7 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
 @media(hover:none){body{background-image:none}.hello{box-shadow:none}}
 .tab-ext{text-decoration:none;color:var(--pink);border-color:var(--pink)}
 .tr-story{background:var(--soft);border-radius:14px;padding:12px 16px;font-size:16px;margin-bottom:12px}
-.tr-svg{width:100%;display:block;border-radius:14px;background:#dcecf8;border:1.5px solid var(--line)}
+.tr-svg{width:100%;display:block;border-radius:16px;background:#EEF4FA;border:1.5px solid var(--line)}
 .tr-free{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
 .tr-free label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.tr-free select{width:100%;color:var(--ink)}
 .tr-lab{font-weight:700;margin:14px 0 6px}
@@ -1085,7 +1085,7 @@ const g=id=>document.getElementById(id);
 const V={
  s:{n:'滑梯表面材質',o:[['塑膠板（很光滑）',0.12,'#7fbbea'],['木板',0.30,'#c8935a'],['橡膠墊（粗糙）',0.45,'#4a4a4a']],d:0},
  m:{n:'出口地墊材質',o:[['塑膠板（很光滑）',0.12,'#7fbbea'],['木板',0.30,'#c8935a'],['人工草皮',0.50,'#4caf50'],['橡膠地墊（粗糙）',0.75,'#4a4a4a']],d:0},
- p:{n:'褲子的布料',o:[['尼龍運動褲（很滑）',0.8,'#2453d6'],['棉質褲',1.0,'#8d8d8d'],['牛仔褲（粗糙）',1.2,'#35507e']],d:1}};
+ p:{n:'褲子的布料',o:[['尼龍運動褲（很滑）',0.8,'#25499E'],['棉質褲',1.0,'#9AA0AE'],['牛仔褲（粗糙）',1.2,'#1C2E66']],d:1}};
 const RV=[['d','滑出去的距離（停在哪裡）'],['a','滑梯的角度'],['f','圍欄的位置'],['h','小朋友的身高']];
 const L=25,FENCE=30,PX=7,X0=230,Y0=250,AN=30*Math.PI/180,TX=X0-L*PX*Math.cos(AN),TY=Y0-L*PX*Math.sin(AN);
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1094,30 +1094,45 @@ function dist(si,mi,pi){const k=V.p.o[pi][1],m1=V.s.o[si][1]*k,m2=V.m.o[mi][1]*k
 const safe=d=>d<=FENCE;
 const tip=(cls,html)=>{const b=g('trTip');b.className='bx '+(cls||'');b.innerHTML=html||''};
 function fb(id,cls,t){const e=g(id);e.className='fb '+(cls||'');e.textContent=t||''}
+function girl(pc){return `<g><ellipse cx="11" cy="1" rx="18" ry="3" fill="#000" fill-opacity=".12"/>
+<rect x="-2" y="-10" width="26" height="10" rx="5" fill="${pc}"/><ellipse cx="26" cy="-4" rx="5" ry="4" fill="#F15549"/>
+<path d="M-11 -9 Q-12 -31 -2 -32 Q8 -31 7 -9 Z" fill="#FFFFFF" stroke="#D9D8E2"/><path d="M-6 -31 L-2 -26 L2 -31" fill="none" stroke="#F15549" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M4 -24 Q12 -20 17 -14" fill="none" stroke="#FBD9BE" stroke-width="4.5" stroke-linecap="round"/>
+<circle cx="-17" cy="-46" r="6.5" fill="#4A2F22"/><circle cx="11" cy="-46" r="6.5" fill="#4A2F22"/><circle cx="-13" cy="-50" r="2.6" fill="#F15549"/><circle cx="7" cy="-50" r="2.6" fill="#F15549"/>
+<circle cx="-3" cy="-44" r="13" fill="#FBD9BE"/>
+<path d="M-16 -44 Q-17 -59 -3 -59 Q11 -59 10 -44 Q6 -52 -1 -51 Q-9 -52 -16 -44 Z" fill="#4A2F22"/>
+<ellipse cx="-8" cy="-42" rx="2" ry="2.6" fill="#1E2433"/><ellipse cx="2" cy="-42" rx="2" ry="2.6" fill="#1E2433"/><circle cx="-7.3" cy="-43" r=".8" fill="#fff"/><circle cx="2.7" cy="-43" r=".8" fill="#fff"/>
+<circle cx="-11" cy="-37.5" r="2.4" fill="#F7A6A0" fill-opacity=".85"/><circle cx="5" cy="-37.5" r="2.4" fill="#F7A6A0" fill-opacity=".85"/>
+<path d="M-6 -36.5 Q-3 -33.5 0 -36.5" fill="none" stroke="#B9473F" stroke-width="1.4" stroke-linecap="round"/></g>`}
 function scene(si,mi,pi,pos,msg){
  const sc=V.s.o[si][2],mc=V.m.o[mi][2],pc=V.p.o[pi][2];
- let h=`<rect x="0" y="0" width="640" height="300" fill="#dcecf8"/><path d="M0 225 Q160 185 330 215 T640 200 V300 H0Z" fill="#a8d08d"/><rect x="0" y="${Y0}" width="640" height="50" fill="#7cb85a"/>`;
- h+=`<rect x="${X0}" y="${Y0-62}" width="${FENCE*PX}" height="62" fill="#8fd18f" fill-opacity=".35"/><text x="${X0+FENCE*PX/2}" y="${Y0-68}" text-anchor="middle" font-size="15" fill="#1f6b33" font-weight="700">安全區</text>`;
- for(let i=0;i<6;i++){const y=TY+(Y0-TY)*i/5;h+=`<line x1="${TX-22}" y1="${y}" x2="${TX}" y2="${y}" stroke="#4b3fa8" stroke-width="4"/>`}
- h+=`<line x1="${TX-22}" y1="${TY-4}" x2="${TX-22}" y2="${Y0}" stroke="#4b3fa8" stroke-width="5"/><line x1="${TX}" y1="${TY-4}" x2="${TX}" y2="${Y0}" stroke="#4b3fa8" stroke-width="5"/>`;
- h+=`<line x1="${TX}" y1="${TY}" x2="${X0}" y2="${Y0}" stroke="#e08a2c" stroke-width="12" stroke-linecap="round"/><line x1="${TX}" y1="${TY-5}" x2="${X0}" y2="${Y0-5}" stroke="${sc}" stroke-width="7" stroke-linecap="round"/>`;
- h+=`<text x="${(TX+X0)/2-30}" y="${(TY+Y0)/2-22}" text-anchor="middle" font-size="15" font-weight="700" fill="#33415c" transform="rotate(30 ${(TX+X0)/2-30} ${(TY+Y0)/2-22})">滑梯表面：${V.s.o[si][0].replace(/（.*）/,'')}</text>`;
- h+=`<text x="${X0-40}" y="${Y0-8}" font-size="15" fill="#33415c">30°</text>`;
- h+=`<rect x="${X0}" y="${Y0-7}" width="${50*PX}" height="9" rx="2" fill="${mc}" stroke="rgb(0 0 0/.25)"/>`;
- for(let c=0;c<=50;c+=5){const x=X0+c*PX;h+=`<line x1="${x}" y1="${Y0+2}" x2="${x}" y2="${Y0+(c%10?8:13)}" stroke="#1d2433"/>`;if(c%10===0)h+=`<text x="${x}" y="${Y0+28}" text-anchor="middle" font-size="14" fill="#1d2433">${c}</text>`}
- h+=`<text x="${X0+4}" y="${Y0+44}" font-size="15" font-weight="700" fill="#1d2433">出口地墊：${V.m.o[mi][0].replace(/（.*）/,'')}（公分）</text>`;
- const fx=X0+FENCE*PX;for(let i=0;i<5;i++)h+=`<rect x="${fx+i*7}" y="${Y0-46}" width="5" height="46" rx="2" fill="#d2452b"/>`;
- h+=`<rect x="${fx-2}" y="${Y0-38}" width="38" height="5" fill="#d2452b"/><rect x="${fx-2}" y="${Y0-18}" width="38" height="5" fill="#d2452b"/><text x="${fx+42}" y="${Y0-22}" font-size="14" font-weight="700" fill="#a3281a">圍欄（30 公分）</text>`;
- const p=pos||{x:TX+8,y:TY-4,r:-30};
- h+=`<g transform="translate(${p.x} ${p.y}) rotate(${p.r})"><rect x="-10" y="-14" width="22" height="9" rx="4" fill="${pc}"/><rect x="-8" y="-32" width="14" height="19" rx="4" fill="#d9434b"/><circle cx="-1" cy="-41" r="9" fill="#f6c99b"/><path d="M-10 -44a9 9 0 0 1 18 0z" fill="#3a2a1a"/><line x1="6" y1="-26" x2="15" y2="-20" stroke="#f6c99b" stroke-width="4" stroke-linecap="round"/></g>`;
- if(msg)h+=`<g><rect x="${msg.x-58}" y="${msg.y-22}" width="116" height="28" rx="8" fill="${msg.c}" /><text x="${msg.x}" y="${msg.y-3}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${msg.t}</text></g>`;
+ let h=`<defs><filter id="trBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="7"/></filter></defs>`;
+ h+=`<rect x="0" y="0" width="640" height="300" fill="#EEF4FA"/><circle cx="586" cy="44" r="24" fill="#FFE08A"/>`;
+ h+=`<g filter="url(#trBlur)" opacity=".85"><circle cx="40" cy="190" r="70" fill="#4F6323"/><circle cx="150" cy="175" r="62" fill="#ACB53E"/><circle cx="260" cy="190" r="70" fill="#4F6323"/><circle cx="360" cy="172" r="58" fill="#ACB53E"/><circle cx="470" cy="188" r="72" fill="#4F6323"/><circle cx="590" cy="176" r="64" fill="#ACB53E"/></g>`;
+ h+=`<rect x="0" y="${Y0}" width="640" height="50" fill="#D8C2B6"/><rect x="0" y="${Y0}" width="640" height="4" fill="#B19284"/>`;
+ h+=`<rect x="0" y="0" width="214" height="7" fill="#F15549"/><rect x="214" y="0" width="213" height="7" fill="#F4F3F8"/><rect x="427" y="0" width="213" height="7" fill="#25499E"/>`;
+ h+=`<rect x="${X0}" y="${Y0-64}" width="${FENCE*PX}" height="64" rx="6" fill="#FFFFFF" fill-opacity=".55"/>`;
+ h+=`<g><rect x="${X0+FENCE*PX/2-34}" y="${Y0-90}" width="68" height="24" rx="12" fill="#4F6323"/><text x="${X0+FENCE*PX/2}" y="${Y0-73}" text-anchor="middle" font-size="14" fill="#FFFFFF" font-weight="700">安全區</text></g>`;
+ for(let i=0;i<6;i++){const y=TY+(Y0-TY)*i/5;h+=`<line x1="${TX-24}" y1="${y}" x2="${TX}" y2="${y}" stroke="#25499E" stroke-width="4" stroke-linecap="round"/>`}
+ h+=`<line x1="${TX-24}" y1="${TY-6}" x2="${TX-24}" y2="${Y0}" stroke="#25499E" stroke-width="6" stroke-linecap="round"/><line x1="${TX}" y1="${TY-6}" x2="${TX}" y2="${Y0}" stroke="#25499E" stroke-width="6" stroke-linecap="round"/>`;
+ h+=`<line x1="${TX}" y1="${TY}" x2="${X0}" y2="${Y0}" stroke="#1C2E66" stroke-width="13" stroke-linecap="round"/><line x1="${TX}" y1="${TY-5}" x2="${X0}" y2="${Y0-5}" stroke="${sc}" stroke-width="8" stroke-linecap="round"/><line x1="${TX}" y1="${TY-10}" x2="${X0}" y2="${Y0-10}" stroke="#F15549" stroke-width="3" stroke-linecap="round"/>`;
+ h+=`<text x="${TX+(X0-TX)*.3-10}" y="${TY+(Y0-TY)*.3+24}" text-anchor="middle" font-size="15" font-weight="700" fill="#1C2E66" transform="rotate(30 ${TX+(X0-TX)*.3-10} ${TY+(Y0-TY)*.3+24})">表面：${V.s.o[si][0].replace(/（.*）/,'')}</text>`;
+ h+=`<path d="M${X0-34} ${Y0} A34 34 0 0 1 ${X0-34*Math.cos(AN)} ${Y0-34*Math.sin(AN)}" fill="none" stroke="#1C2E66" stroke-width="1.5"/><text x="${X0-66}" y="${Y0-6}" font-size="14" font-weight="700" fill="#1C2E66">30°</text>`;
+ h+=`<rect x="${X0}" y="${Y0-8}" width="${50*PX}" height="10" rx="3" fill="${mc}" stroke="#1C2E66" stroke-opacity=".35"/>`;
+ for(let c=0;c<=50;c+=5){const x=X0+c*PX;h+=`<line x1="${x}" y1="${Y0+3}" x2="${x}" y2="${Y0+(c%10?9:14)}" stroke="#1E2433"/>`;if(c%10===0)h+=`<text x="${x}" y="${Y0+29}" text-anchor="middle" font-size="14" fill="#1E2433">${c}</text>`}
+ h+=`<text x="${X0+4}" y="${Y0+45}" font-size="15" font-weight="700" fill="#1C2E66">出口地墊：${V.m.o[mi][0].replace(/（.*）/,'')}（公分）</text>`;
+ const fx=X0+FENCE*PX;for(let i=0;i<5;i++)h+=`<rect x="${fx+i*7}" y="${Y0-48}" width="5" height="48" rx="2.5" fill="#F15549"/>`;
+ h+=`<rect x="${fx-2}" y="${Y0-40}" width="38" height="5" rx="2" fill="#D63B30"/><rect x="${fx-2}" y="${Y0-20}" width="38" height="5" rx="2" fill="#D63B30"/><text x="${fx+44}" y="${Y0-22}" font-size="14" font-weight="700" fill="#B3271D">圍欄（30 公分）</text>`;
+ const p=pos||{x:TX+8,y:TY-4,r:30};
+ h+=`<g transform="translate(${p.x} ${p.y}) rotate(${p.r})">${girl(V.p.o[pi][2])}</g>`;
+ if(msg)h+=`<g><rect x="${msg.x-62}" y="${msg.y-24}" width="124" height="32" rx="16" fill="${msg.c}"/><text x="${msg.x}" y="${msg.y-3}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${msg.t}</text></g>`;
  g('trScene').innerHTML=h}
 function posAt(u,d){const end=Math.min(d,FENCE-1.5);
- if(u<0.45){const k=u/0.45,e=k*k;return{x:TX+8+(X0-TX-8)*e,y:TY-4+(Y0-TY)*e,r:-30}}
+ if(u<0.45){const k=u/0.45,e=k*k;return{x:TX+8+(X0-TX-8)*e,y:TY-4+(Y0-TY)*e,r:30}}
  const k=(u-0.45)/0.55,e=1-(1-k)*(1-k);return{x:X0+end*PX*e,y:Y0-6,r:0}}
 function play(si,mi,pi,done){const d=dist(si,mi,pi),fin=()=>{const s=safe(d),x=X0+Math.min(d,FENCE-1.5)*PX;
-  scene(si,mi,pi,posAt(1,d),s?{x:Math.max(X0+60,x),y:Y0-70,c:'#15784a',t:`停在 ${d} 公分`}:{x:X0+FENCE*PX-30,y:Y0-78,c:'#c0392b',t:'碰！撞到圍欄'});done&&done(d)};
- if(d===0){scene(si,mi,pi,null,{x:TX+60,y:TY-20,c:'#b84f08',t:'卡在滑梯上'});return done&&done(d)}
+  scene(si,mi,pi,posAt(1,d),s?{x:Math.max(X0+64,x),y:Y0-104,c:'#4F6323',t:`停在 ${d} 公分`}:{x:X0+FENCE*PX-34,y:Y0-104,c:'#D63B30',t:'碰！撞到圍欄'});done&&done(d)};
+ if(d===0){scene(si,mi,pi,null,{x:TX+70,y:TY-30,c:'#B3591B',t:'卡在滑梯上'});return done&&done(d)}
  if(rm)return fin();const t0=performance.now(),D=1900;
  const st=t=>{const u=Math.min(1,(t-t0)/D);scene(si,mi,pi,posAt(u,d));if(u<1)requestAnimationFrame(st);else fin()};requestAnimationFrame(st)}
 const fill=(id,k)=>{g(id).innerHTML=V[k].o.map((o,i)=>`<option value="${i}"${i===V[k].d?' selected':''}>${o[0]}${i===V[k].d?'（原本）':''}</option>`).join('')};
