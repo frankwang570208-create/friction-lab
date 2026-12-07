@@ -171,8 +171,6 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
 .fx-r b{margin-left:auto}
 .fx-log{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px}
 .fx-log b{font-weight:700}
-.pager{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1.5px dashed var(--line)}
-.pager .btn{flex:1;max-width:240px}.pager .btn:only-child{margin-left:auto}
 @media(hover:none){body{background-image:none}.hello{box-shadow:none}}
 @media(max-width:900px){.sec{grid-template-columns:minmax(0,1fr)}aside.tip{position:static;order:-1}}
 @media(max-width:600px){.vt>tbody>tr{display:grid}.vt>tbody>tr>th{width:auto;text-align:start}.sent{font-size:16px}.slot{min-width:104px}}
@@ -972,7 +970,7 @@ $('#cpT').addEventListener('click',async()=>{render7();const txt=$('#rep').inner
  try{await navigator.clipboard.writeText(txt);fb('#fb7','ok','純文字已複製！')}catch(_){selCopy()?fb('#fb7','ok','已複製！'):fb('#fb7','warn',cpFail)}});
 function upd67(){render6();render7()}
 let q67=0;const sched=()=>{if(!q67)q67=requestAnimationFrame(()=>{q67=0;upd67()})};
-['input','change','click'].forEach(t=>document.addEventListener(t,e=>{const x=e.target;if(x&&x.closest&&x.closest('nav.tabs,#s8,.pager'))return;sched()}));
+['input','change','click'].forEach(t=>document.addEventListener(t,e=>{const x=e.target;if(x&&x.closest&&x.closest('nav.tabs,#s8'))return;sched()}));
 
 /* 分頁與捲動 */
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -986,10 +984,7 @@ function go(n){const sec=$('#s'+n);if(!sec)return;markTab(n);lock=performance.no
  const pad=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
  window.scrollTo(0,Math.max(0,sec.getBoundingClientRect().top+scrollY-pad))}
 $$('.tab[data-s]').forEach(t=>t.addEventListener('click',()=>go(t.dataset.s)));
-SECS.forEach((sec,i)=>{const pg=document.createElement('div');pg.className='pager';
- if(i>0){const b=document.createElement('button');b.type='button';b.className='btn ghosty';b.textContent='← '+NAMES[i-1];b.onclick=()=>go(SECS[i-1].id.slice(1));pg.appendChild(b)}
- if(i<SECS.length-1){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=NAMES[i+1]+' →';b.onclick=()=>go(SECS[i+1].id.slice(1));pg.appendChild(b)}
- sec.querySelector('.card').appendChild(pg)});
+
 const io=new IntersectionObserver(es=>{if(performance.now()<lock)return;es.forEach(en=>{if(en.isIntersecting)markTab(en.target.id.slice(1))})},{rootMargin:'-30% 0px -65% 0px'});
 SECS.forEach(x=>io.observe(x));markTab('1');
 
