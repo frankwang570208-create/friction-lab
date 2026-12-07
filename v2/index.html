@@ -411,10 +411,10 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
   <div id="simArea">
    <h3 id="stage5"></h3>
    <div class="box"><b>器材盒</b> <span class="note">（拖曳到實驗裝置附近就會自動放好，也可以直接點一下器材）</span><div class="items" id="items"></div></div>
-   <div class="vbar"><div class="seg" id="vw5"><button data-v="3d" aria-pressed="true">立體平台</button><button data-v="2d" aria-pressed="false">側面圖</button></div>
-    <div class="cams" id="cams"><button data-c="0">斜角</button><button data-c="1">正側面</button><button data-c="2">俯視</button><button data-c="3">背面</button><button data-r="-1" aria-label="向左轉">⟲</button><button data-r="1" aria-label="向右轉">⟳</button></div></div>
-   <div class="fig3" id="fig3"><canvas id="cv3" data-z="any" aria-label="立體實驗平台，可拖曳旋轉"></canvas><span class="hint3">拖曳旋轉・滾輪縮放</span></div>
-   <div class="fig5" hidden><svg id="scene" viewBox="0 120 900 240" role="img" aria-label="實驗台：坡道、量角器與桌面"></svg></div>
+   <div class="vbar"><div class="seg" id="vw5"><button data-v="2d" aria-pressed="true">側面圖</button><button data-v="3d" aria-pressed="false">立體平台</button></div>
+    <div class="cams" id="cams" hidden><button data-c="0">斜角</button><button data-c="1">正側面</button><button data-c="2">俯視</button><button data-c="3">背面</button><button data-r="-1" aria-label="向左轉">⟲</button><button data-r="1" aria-label="向右轉">⟳</button></div></div>
+   <div class="fig3" id="fig3" hidden><canvas id="cv3" data-z="any" aria-label="立體實驗平台，可拖曳旋轉"></canvas><span class="hint3">拖曳旋轉・滾輪縮放</span></div>
+   <div class="fig5"><svg id="scene" viewBox="0 120 900 240" role="img" aria-label="實驗台：坡道、量角器與桌面"></svg></div>
    <div class="row between"><div><b>量角器讀數：</b><span id="angR" class="big"></span></div><button class="btn ghosty" id="reset5">重新組裝</button></div>
    <div id="ctl5" class="ctl5"></div>
    <ol class="steps" id="steps5"></ol>
@@ -796,7 +796,7 @@ $('#s3').addEventListener('change',()=>{if(!F.anim)upd5()});
 /* 立體平台（自製 3D，不需外部程式庫） */
 const cv=$('#cv3'),g3=cv.getContext('2d');
 const VIEWS=[{yaw:-.45,pitch:.38,dist:132},{yaw:0,pitch:.06,dist:118},{yaw:0,pitch:1.4,dist:140},{yaw:2.6,pitch:.38,dist:118}];
-const V={...VIEWS[0],tg:[28,4,2],mode:'3d'};let FL=1,Fc=[];
+const V={...VIEWS[0],tg:[28,4,2],mode:'2d'};let FL=1,Fc=[];
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
  dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>mul(a,1/Math.hypot(...a));
 const LT=nrm([-.35,.85,.5]);
