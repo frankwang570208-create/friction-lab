@@ -375,5 +375,10 @@ g('fxGo').addEventListener('click',()=>{if(busy)return;busy=true;reset();const v
 upd();
 }
 </script>
+<script>
+document.querySelectorAll('.back-lab').forEach(a=>a.addEventListener('click',e=>{
+ try{const r=document.referrer&&new URL(document.referrer);
+  if(r&&r.origin===location.origin&&/\/v2\/(index\.html)?$/.test(r.pathname)&&history.length>1){e.preventDefault();history.back()}}catch(_){}}));
+</script>
 </body>
 </html>
