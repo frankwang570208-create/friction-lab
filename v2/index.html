@@ -171,6 +171,12 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
 .fx-r b{margin-left:auto}
 .fx-log{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px}
 .fx-log b{font-weight:700}
+.ck-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 14px;margin:0 0 12px;font-size:15px}
+.ck-bar.need{border-color:var(--warn);background:var(--warn-soft)}
+.ck-bar .inp{width:92px;min-height:40px}
+.ck-st{margin-left:auto;font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.ck-st.ok{background:var(--ok-soft);color:var(--ok)}.ck-st.wait{background:var(--pri-soft);color:var(--pri)}.ck-st.bad{background:var(--warn-soft);color:var(--warn)}
+@media(max-width:560px){.ck-st{margin-left:0;width:100%;text-align:center}}
 @media(hover:none){body{background-image:none}.hello{box-shadow:none}}
 .tab-ext{text-decoration:none;color:var(--pink);border-color:var(--pink)}
 .tr-story{background:var(--soft);border-radius:14px;padding:12px 16px;font-size:16px;margin-bottom:12px}
@@ -290,6 +296,11 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
   <div><p><b>王老師碎碎念：</b>嗨！我會在每一個步驟旁邊陪你。跟著一到四，一步一步完成你的實驗設計吧！</p></div>
  </div>
 </header>
+<div class="ck-bar" id="ckBar" hidden>
+ <span>☁ 雲端記錄　班級</span><input id="ckCls" class="inp" type="text" inputmode="numeric" maxlength="4" placeholder="例 601" aria-label="班級">
+ <span>座號</span><input id="ckSeat" class="inp" type="number" min="1" max="60" inputmode="numeric" placeholder="例 12" aria-label="座號">
+ <span class="ck-st" id="ckSt" role="status" aria-live="polite">請先填班級和座號</span>
+</div>
 </div>
 
 <nav class="tabs" aria-label="實驗步驟"><div class="wrap" id="tabs">
@@ -796,11 +807,12 @@ function runGroup(){const g0=nextCell().g,mat=S.grp[g0],res=[];F.anim=true;
   if(!n||n.g!==g0){F.anim=false;F.run=null;F.coins=0;F.rel=false;F.d=null;F.pos=null;upd5();const nx=nextCell();
    hint5(`${GN[g0]}（${mat}）自動做了 ${res.length} 次：${res.map(f1).join('、')} 公分，平均 ${f1(mean(res))} 公分。`+(nx?`接著換${GN[nx.g]}：把材質換成「${S.grp[nx.g]}」，再放硬幣、放手。`:'全部組別都做完了！到「六、結果與結論」看結果。'),'k');return}
   F.run={g:g0,t:n.t,stop:false};F.d=dist(mat);F.rel=true;F.pos={s:C().L};upd5();
-  setTimeout(()=>animate(()=>{(F.data[F.src][g0]=F.data[F.src][g0]||[])[n.t]=F.d;res.push(F.d);F.run.stop=true;upd5();setTimeout(one,rm?500:1000)}),rm?60:350)};
+  setTimeout(()=>animate(()=>{(F.data[F.src][g0]=F.data[F.src][g0]||[])[n.t]=F.d;res.push(F.d);trial(g0,n.t,F.d);F.run.stop=true;upd5();setTimeout(one,rm?500:1000)}),rm?60:350)};
  one()}
+function trial(g,t,d){const c=C();window.__onTrial&&window.__onTrial({src:F.src,g,name:GN[g],mat:S.grp[g],t,d,ang:c.ang,coin:c.coin,cnt:c.cnt,start:c.startT,reps:F.reps})}
 function record(){const v=parseFloat($('#rd5').value);if(isNaN(v))return hint5('請輸入你讀到的數字。');
  if(Math.abs(v-F.d)>0.3)return hint5(F.d===0?'硬幣沒有滑下坡道，滑行距離是 0 公分。':'再看仔細一點：放大鏡裡每一小格是 1 毫米（0.1 公分），讀硬幣靠近坡道那一邊（粉紅虛線）。');
- const n=nextCell(),val=Math.round(v*10)/10;(F.data[F.src][n.g]=F.data[F.src][n.g]||[])[n.t]=val;
+ const n=nextCell(),val=Math.round(v*10)/10;(F.data[F.src][n.g]=F.data[F.src][n.g]||[])[n.t]=val;trial(n.g,n.t,val);
  F.coins=0;F.rel=false;F.d=null;F.pos=null;upd5();hint5(`記錄好了！${GN[n.g]}第 ${n.t+1} 次：${val} 公分。`+(nextCell()?'':' 全部做完囉！'),'k')}
 $('#ctl5').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||F.anim)return;const c=C();
  if(b.dataset.a){F.ang=Math.max(0,Math.min(60,F.ang+ +b.dataset.a));F.aOK=false;upd5()}
@@ -819,6 +831,7 @@ function renderDT(){const n=nextCell(),real=F.src==='real',rg=Array.from({length
 function avg(i){const r=Array.from({length:F.reps},(_,t)=>cell(i,t));return r.every(v=>v!=null)?(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1):'—'}
 $('#dt5').addEventListener('input',e=>{const t=e.target;if(t.tagName!=='INPUT')return;const v=parseFloat(t.value),a=F.data.real[+t.dataset.g]=F.data.real[+t.dataset.g]||[];
  a[+t.dataset.t]=isNaN(v)||v<0?undefined:v;$('#av'+t.dataset.g).textContent=avg(+t.dataset.g);tabs5()});
+$('#dt5').addEventListener('change',e=>{const t=e.target;if(t.tagName!=='INPUT')return;const v=parseFloat(t.value);if(!isNaN(v)&&v>=0)trial(+t.dataset.g,+t.dataset.t,Math.round(v*10)/10)});
 
 const ANG='<button class="btn ghosty sq" data-a="-5" aria-label="角度減 5 度">−5°</button><button class="btn ghosty sq" data-a="-1" aria-label="角度減 1 度">−1°</button><button class="btn ghosty sq" data-a="1" aria-label="角度加 1 度">＋1°</button><button class="btn ghosty sq" data-a="5" aria-label="角度加 5 度">＋5°</button><button class="btn" id="aok">角度設好了</button>';
 const NOTE={ideal:'理想模型：沒有手抖、沒有量錯、表面完全均勻。同樣的條件，每次結果都一樣。',noise:'加入誤差：模擬真實實驗，每次結果會有一點點不同，所以要多做幾次再取平均。',real:'輸入真實測量：用真的器材照著同樣的步驟做實驗，把捲尺讀數直接填進下面的表格。'};
@@ -1238,6 +1251,90 @@ function close_(){if(v.hidden)return;v.hidden=true;m.hidden=false;tab.classList.
 tab.addEventListener('click',e=>{e.preventDefault();open_()});
 v.querySelectorAll('.back-lab').forEach(b=>b.addEventListener('click',close_));
 document.querySelectorAll('.tab[data-s]').forEach(t=>t.addEventListener('click',close_,true));
+}
+</script>
+<script>
+/* ☁ 雲端記錄：把作答紀錄、實驗數據、學習歷程送到老師的 Google 試算表
+   老師設定：把 Apps Script 網址填進 CK_API，或用 網址?api=你的網址 開啟一次（會記在這台裝置） */
+{
+const CK_API='';
+const UNIT='摩擦力v2';
+const g=id=>document.getElementById(id);
+const LS={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}}};
+const SS={get(k){try{return sessionStorage.getItem(k)}catch(_){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(_){}}};
+const qp=new URLSearchParams(location.search).get('api');
+if(qp==='off')LS.set('ckApi',null);else if(qp&&/^https:\/\/script\.google(usercontent)?\.com\//.test(qp))LS.set('ckApi',qp);
+const API=LS.get('ckApi')||CK_API;
+if(!API){window.__onTrial=null;}else{
+const bar=g('ckBar'),cls=g('ckCls'),seat=g('ckSeat'),st=g('ckSt');bar.hidden=false;
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const SESSION=SS.get('ckSess')||rid();SS.set('ckSess',SESSION);
+const T0=Date.now();
+cls.value=SS.get('ckCls')||'';seat.value=SS.get('ckSeat')||'';
+const who=()=>{const c=cls.value.trim(),n=seat.value.trim();return c&&n?{c,n}:null};
+let queue=[];try{queue=JSON.parse(LS.get('ckQ')||'[]')}catch(_){queue=[]}
+let pend=[],sent=+(SS.get('ckSent')||0),busy=false,fail=0,timer=null;
+const saveQ=()=>LS.set('ckQ',queue.length?JSON.stringify(queue.slice(-500)):null);
+function stamp(r){const w=who();r.data['班級']=w.c;r.data['座號']=w.n;r.data['組別']=(document.getElementById('rGrp')||{}).value||'';return r}
+function show(){const w=who();bar.classList.toggle('need',!w&&(pend.length>0));
+ if(!w){st.className='ck-st bad';st.textContent='請先填班級和座號，作答才會存到老師那裡';return}
+ if(busy){st.className='ck-st wait';st.textContent='⏳ 上傳中…';return}
+ if(queue.length){st.className='ck-st '+(fail?'bad':'wait');st.textContent=fail?`⚠ 網路不穩，${queue.length} 筆等一下自動補傳`:`⏳ ${queue.length} 筆準備上傳`;return}
+ st.className='ck-st'+(sent?' ok':'');st.textContent=sent?`✓ 已存到老師那裡 ${sent} 筆`:'已準備好，作答會自動存檔'}
+function idChanged(){SS.set('ckCls',cls.value.trim());SS.set('ckSeat',seat.value.trim());
+ const r=document.getElementById('rNo');if(r&&!r.value&&seat.value.trim()){r.value=seat.value.trim();r.dispatchEvent(new Event('input',{bubbles:true}))}
+ if(who()&&pend.length){queue.push(...pend.map(stamp));pend=[];saveQ();kick(300)}show()}
+cls.addEventListener('input',idChanged);seat.addEventListener('input',idChanged);
+function add(sheet,data){const r={sheet,data:Object.assign({'紀錄ID':rid(),'學生端時間':new Date().toLocaleString('zh-TW',{hour12:false}),'單元':UNIT,'工作階段':SESSION},data)};
+ if(who()){queue.push(stamp(r));saveQ();kick(1500)}else pend.push(r);show()}
+function kick(ms){clearTimeout(timer);timer=setTimeout(flush,ms)}
+async function flush(){if(busy||!queue.length)return;if(navigator.onLine===false){fail++;show();return kick(15000)}
+ busy=true;show();const batch=queue.slice(0,40);
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({rows:batch})});
+  const j=await r.json();if(!j.ok)throw new Error(j.msg||'寫入失敗');
+  const ids=new Set(batch.map(b=>b.data['紀錄ID']));queue=queue.filter(b=>!ids.has(b.data['紀錄ID']));sent+=batch.length;SS.set('ckSent',sent);fail=0;saveQ();
+  busy=false;show();if(queue.length)kick(400)}
+ catch(e){busy=false;fail++;show();kick(Math.min(60000,5000*fail))}}
+addEventListener('online',()=>kick(500));
+addEventListener('pagehide',()=>{if(queue.length&&navigator.sendBeacon){try{navigator.sendBeacon(API,new Blob([JSON.stringify({rows:queue.slice(0,40)})],{type:'text/plain;charset=utf-8'}))}catch(_){}}});
+
+/* 作答紀錄：在原本的檢查按鈕之後讀回饋 */
+const SECN={1:'一 實驗目的',2:'二 實驗假設',3:'三 變因設計',4:'四 測量工具',5:'五 組裝與實驗',6:'六 結果與結論',7:'七 探究報告',8:'八 學習遷移'};
+const first={},tries={};
+document.addEventListener('pointerdown',e=>{const s=e.target.closest&&e.target.closest('main .sec');if(s&&!first[s.id])first[s.id]=Date.now()},true);
+document.addEventListener('input',e=>{const s=e.target.closest&&e.target.closest('main .sec');if(s&&!first[s.id])first[s.id]=Date.now()},true);
+const txt=el=>el?el.textContent.replace(/\s+/g,' ').trim():'';
+const selT=id=>{const e=g(id);return e&&e.value!==''?e.options[e.selectedIndex].text:'（空）'};
+const slots=id=>[...document.querySelectorAll('#'+id+' .slot')].map(b=>b.textContent.trim()||'（空）').join('／');
+const pressed=id=>[...document.querySelectorAll('#'+id+' button[aria-pressed="true"]')].map(b=>b.textContent.trim()).join('、')||'（未選）';
+const Q=[
+ ['chkP','fbP',1,'實驗目的詞卡',()=>slots('sentp')],
+ ['chkH','fbH',2,'實驗假設詞卡',()=>slots('senth')],
+ ['chkM','fbM',4,'測量工具與單位',()=>[...document.querySelectorAll('#mt tr')].map(tr=>{const s=tr.querySelectorAll('select');return txt(tr.cells[0])+'：'+(s[0].value||'空')+'／'+(s[1].value||'空')}).join('；')],
+ ['chk6','fb6',6,'結論句',()=>{const m=document.querySelector('input[name="cMatch"]:checked');return `最遠 ${selT('cFar')}；最近 ${selT('cNear')}；差別 ${selT('cDiff')}；${selT('cWill')}影響；${m?m.value:'（空）'}`}],
+ ['trChk1','trFb1',8,'溜滑梯：選變因',()=>`操縱 ${pressed('trMv')}；應變 ${pressed('trRv')}`],
+ ['trChk3','trFb3',8,'溜滑梯：結論句',()=>`${selT('trC1')}／${selT('trC2')}／${selT('trC3')}`]];
+Q.forEach(([btn,fbId,sec,q,ans])=>{const b=g(btn);if(!b)return;b.addEventListener('click',()=>{const f=g(fbId),m=txt(f);if(!m)return;
+ const ok=f.classList.contains('ok');tries[btn]=(tries[btn]||0)+1;const t0=first['s'+sec]||T0;
+ add('作答紀錄',{'區段':SECN[sec],'題目':q,'學生作答':ans(),'是否正確':ok?'正確':'錯誤','第幾次嘗試':tries[btn],'耗時秒':Math.round((Date.now()-t0)/1000),'回饋':m})})});
+/* 溜滑梯預測：驗證完成後讀表格 */
+const fb2=g('trFb2');if(fb2)new MutationObserver(()=>{const m=txt(fb2);if(!/你預測對了/.test(m))return;
+ const rows=[...document.querySelectorAll('#trTbl tbody tr')].map(tr=>{const s=tr.querySelector('select');return `${txt(tr.cells[0])}：預測${s&&s.value?s.options[s.selectedIndex].text:'空'}→${txt(tr.cells[2])}${txt(tr.cells[3]).includes('✓')?'✓':'✗'}`});
+ tries.trRun=(tries.trRun||0)+1;const k=m.match(/(\d+)／(\d+)/);
+ add('作答紀錄',{'區段':SECN[8],'題目':'溜滑梯：先預測再驗證（'+pressed('trMv')+'）','學生作答':rows.join('；'),'是否正確':k&&k[1]===k[2]?'正確':'部分正確','第幾次嘗試':tries.trRun,'耗時秒':Math.round((Date.now()-(first.s8||T0))/1000),'回饋':m})}).observe(fb2,{childList:true,characterData:true,subtree:true});
+
+/* 實驗數據：主程式每記錄一次就呼叫 */
+const SRCN={ideal:'理想模型',noise:'加入誤差',real:'真實測量'};
+window.__onTrial=d=>add('實驗數據',{'資料來源':SRCN[d.src]||d.src,'實驗組別':d.name,'接觸面材質':d.mat,'第幾次':d.t+1,'滑行距離公分':d.d,'坡道角度':d.ang,'硬幣':d.coin,'硬幣個數':d.cnt,'起點':d.start,'每組次數':d.reps});
+
+/* 學習歷程：每個分頁第一次打 ✓ */
+const doneSeen={};
+const tabs=document.querySelectorAll('.tab[data-s]');
+const scan=()=>tabs.forEach(t=>{const n=t.dataset.s;if(t.classList.contains('done')&&!doneSeen[n]){doneSeen[n]=1;add('學習歷程',{'區段':SECN[n],'事件':'完成','距開始秒':Math.round((Date.now()-T0)/1000)})}});
+tabs.forEach(t=>new MutationObserver(scan).observe(t,{attributes:true,attributeFilter:['class']}));
+add('學習歷程',{'區段':'—','事件':'開啟網頁','距開始秒':0});
+show();if(who()&&queue.length)kick(800);
+}
 }
 </script>
 </body>
