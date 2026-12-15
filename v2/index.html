@@ -923,7 +923,7 @@ function nearZone(x,y,w,T){if(F.src==='real'||F.anim)return null;const st=cur5()
  else{const el=sv.querySelector(`[data-z="${zone}"]`);if(!el)return null;r=el.getBoundingClientRect()}
  return rdist(r,x,y)<=T?zone:null}
 function piv3(){const a=F.ang*Math.PI/180,Hb=24*Math.sin(a),xe=-24*Math.cos(a);return[xe-6,Hb/2,0]}
-function cam(){const{yaw,pitch,dist}=V,tg=piv3(),c=[tg[0]+dist*Math.cos(pitch)*Math.sin(yaw),tg[1]+dist*Math.sin(pitch),tg[2]+dist*Math.cos(pitch)*Math.cos(yaw)],f=nrm(sub(tg,c)),r=nrm(cross(f,[0,1,0]));return{c,f,r,u:cross(r,f)}}
+function cam(){const{yaw,pitch}=V,dist=V.dist*(1+.4*Math.max(0,(yaw-45*Math.PI/180)/(25*Math.PI/180))),tg=piv3(),c=[tg[0]+dist*Math.cos(pitch)*Math.sin(yaw),tg[1]+dist*Math.sin(pitch),tg[2]+dist*Math.cos(pitch)*Math.cos(yaw)],f=nrm(sub(tg,c)),r=nrm(cross(f,[0,1,0]));return{c,f,r,u:cross(r,f)}}
 function render3(){if(V.mode!=='3d'||!cv.width)return;const W=cv.width,H=cv.height,K=cam();FL=H*1.45;
  const pr=p=>{const d=sub(p,K.c),z=dot(d,K.f);return[W*OX+dot(d,K.r)*FL/z,H*OY-dot(d,K.u)*FL/z,z]};
  build();const bg=g3.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#eef7f8');bg.addColorStop(1,'#d6e8ec');g3.fillStyle=bg;g3.fillRect(0,0,W,H);
@@ -1126,9 +1126,11 @@ function girl(pc){return `<g><ellipse cx="11" cy="1" rx="18" ry="3" fill="#000" 
 <path d="M-6 -36.5 Q-3 -33.5 0 -36.5" fill="none" stroke="#B9473F" stroke-width="1.4" stroke-linecap="round"/></g>`}
 function scene(si,mi,pi,pos,msg){
  const sc=V.s.o[si][2],mc=V.m.o[mi][2],pc=V.p.o[pi][2];
- let h=`<defs><filter id="trBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="7"/></filter></defs>`;
+ let h=``;
  h+=`<rect x="0" y="0" width="640" height="300" fill="#EEF4FA"/><circle cx="586" cy="44" r="24" fill="#FFE08A"/>`;
- h+=`<g filter="url(#trBlur)" opacity=".85"><circle cx="40" cy="190" r="70" fill="#4F6323"/><circle cx="150" cy="175" r="62" fill="#ACB53E"/><circle cx="260" cy="190" r="70" fill="#4F6323"/><circle cx="360" cy="172" r="58" fill="#ACB53E"/><circle cx="470" cy="188" r="72" fill="#4F6323"/><circle cx="590" cy="176" r="64" fill="#ACB53E"/></g>`;
+ const tree=(x,y,r,c1,c2)=>`<rect x="${x-4}" y="${y-6}" width="8" height="${Y0-y+6}" rx="3" fill="#7A5A44"/><circle cx="${x}" cy="${y-r*.55}" r="${r}" fill="${c1}"/><circle cx="${x-r*.6}" cy="${y-r*.1}" r="${r*.72}" fill="${c1}"/><circle cx="${x+r*.62}" cy="${y-r*.05}" r="${r*.7}" fill="${c1}"/><circle cx="${x-r*.25}" cy="${y-r*.85}" r="${r*.42}" fill="${c2}" fill-opacity=".55"/>`;
+ h+=`<path d="M0 ${Y0} V200 Q120 176 250 196 T520 188 T640 194 V${Y0} Z" fill="#ACB53E" fill-opacity=".55"/>`;
+ h+=tree(40,196,34,'#4F6323','#ACB53E')+tree(150,206,26,'#ACB53E','#F4F3F8')+tree(300,190,36,'#4F6323','#ACB53E')+tree(420,204,28,'#ACB53E','#F4F3F8')+tree(520,192,34,'#4F6323','#ACB53E')+tree(612,204,26,'#ACB53E','#F4F3F8');
  h+=`<rect x="0" y="${Y0}" width="640" height="50" fill="#D8C2B6"/><rect x="0" y="${Y0}" width="640" height="4" fill="#B19284"/>`;
  h+=`<rect x="0" y="0" width="214" height="7" fill="#F15549"/><rect x="214" y="0" width="213" height="7" fill="#F4F3F8"/><rect x="427" y="0" width="213" height="7" fill="#25499E"/>`;
  h+=`<rect x="${X0}" y="${Y0-64}" width="${FENCE*PX}" height="64" rx="6" fill="#FFFFFF" fill-opacity=".55"/>`;
