@@ -921,7 +921,8 @@ function nearZone(x,y,w,T){if(F.src==='real'||F.anim)return null;const st=cur5()
  if(V.mode==='3d'){if(!cv.width)return null;const P=zonePts(st).map(proj3),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);r={left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)}}
  else{const el=sv.querySelector(`[data-z="${zone}"]`);if(!el)return null;r=el.getBoundingClientRect()}
  return rdist(r,x,y)<=T?zone:null}
-function cam(){const{yaw,pitch,dist,tg}=V,c=[tg[0]+dist*Math.cos(pitch)*Math.sin(yaw),tg[1]+dist*Math.sin(pitch),tg[2]+dist*Math.cos(pitch)*Math.cos(yaw)],f=nrm(sub(tg,c)),r=nrm(cross(f,[0,1,0]));return{c,f,r,u:cross(r,f)}}
+function piv3(){const c=C(),a=F.ang*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),L=c.L||25,hh=.3*Math.max(1,c.cnt||1);return[-L*cs+(.42+hh/2)*sn,L*sn+(.42+hh/2)*cs,0]}
+function cam(){const{yaw,pitch,dist}=V,tg=piv3(),c=[tg[0]+dist*Math.cos(pitch)*Math.sin(yaw),tg[1]+dist*Math.sin(pitch),tg[2]+dist*Math.cos(pitch)*Math.cos(yaw)],f=nrm(sub(tg,c)),r=nrm(cross(f,[0,1,0]));return{c,f,r,u:cross(r,f)}}
 function render3(){if(V.mode!=='3d'||!cv.width)return;const W=cv.width,H=cv.height,K=cam();FL=H*1.45;
  const pr=p=>{const d=sub(p,K.c),z=dot(d,K.f);return[W/2+dot(d,K.r)*FL/z,H/2-dot(d,K.u)*FL/z,z]};
  build();const bg=g3.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#eef7f8');bg.addColorStop(1,'#d6e8ec');g3.fillStyle=bg;g3.fillRect(0,0,W,H);
