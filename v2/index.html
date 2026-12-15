@@ -433,8 +433,8 @@ aside.tip{position:sticky;top:76px;background:var(--card);border:2px solid var(-
    <h3 id="stage5"></h3>
    <div class="box"><b>器材盒</b> <span class="note">（拖曳到實驗裝置附近就會自動放好，也可以直接點一下器材）</span><div class="items" id="items"></div></div>
    <div class="vbar"><div class="seg" id="vw5"><button data-v="2d" aria-pressed="true">側面圖</button><button data-v="3d" aria-pressed="false">立體平台</button></div>
-    <div class="cams" id="cams" hidden><button data-c="0">斜角</button><button data-c="1">正側面</button><button data-c="2">俯視</button><button data-c="3">背面</button><button data-r="-1" aria-label="向左轉">⟲</button><button data-r="1" aria-label="向右轉">⟳</button></div></div>
-   <div class="fig3" id="fig3" hidden><canvas id="cv3" data-z="any" aria-label="立體實驗平台，可拖曳旋轉"></canvas><span class="hint3">拖曳旋轉・滾輪縮放</span></div>
+    <div class="cams" id="cams" hidden><button data-c="0">斜角</button><button data-c="1">正側面</button><button data-c="2">俯視</button><button data-c="3">背面</button><button data-r="-1" aria-label="向左轉">⟲</button><button data-r="1" aria-label="向右轉">⟳</button><button data-zoom="-1" aria-label="放大">＋ 放大</button><button data-zoom="1" aria-label="縮小">－ 縮小</button></div></div>
+   <div class="fig3" id="fig3" hidden><canvas id="cv3" data-z="any" aria-label="立體實驗平台，可拖曳旋轉"></canvas><span class="hint3">拖曳旋轉・滾輪、兩指或按鈕縮放</span></div>
    <div class="fig5"><svg id="scene" viewBox="0 120 900 240" role="img" aria-label="實驗台：坡道、量角器與桌面"></svg></div>
    <div class="row between"><div><b>量角器讀數：</b><span id="angR" class="big"></span></div><button class="btn ghosty" id="reset5">重新組裝</button></div>
    <div id="ctl5" class="ctl5"></div>
@@ -933,14 +933,19 @@ function render3(){if(V.mode!=='3d'||!cv.width)return;const W=cv.width,H=cv.heig
   if(!f.noline){g3.strokeStyle=f.line||'rgba(0,0,0,.18)';g3.lineWidth=(f.lw||1)*(devicePixelRatio||1);g3.setLineDash(f.dash||[]);g3.stroke();g3.setLineDash([])}
   if(f.deco)f.deco(pr)}}
 const ro3=new ResizeObserver(()=>{const w=cv.clientWidth;if(!w)return;const d=devicePixelRatio||1,h=Math.min(480,Math.max(260,w*.56));cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.height=h+'px';render3()});ro3.observe(cv);
-let od=null;
-cv.addEventListener('pointerdown',e=>{od={x:e.clientX,y:e.clientY,yaw:V.yaw,pitch:V.pitch};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',e=>{if(!od)return;V.yaw=od.yaw-(e.clientX-od.x)*.008;V.pitch=Math.max(.03,Math.min(1.45,od.pitch+(e.clientY-od.y)*.006));render3()});
-const end3=()=>{od=null};cv.addEventListener('pointerup',end3);cv.addEventListener('pointercancel',end3);
-cv.addEventListener('wheel',e=>{e.preventDefault();V.dist=Math.max(60,Math.min(240,V.dist*(e.deltaY>0?1.08:.93)));render3()},{passive:false});
+let od=null,pz=null;const PT=new Map(),clampD=v=>Math.max(60,Math.min(240,v));
+const pinchD=()=>{const [p,q]=[...PT.values()];return Math.hypot(p.x-q.x,p.y-q.y)||1};
+cv.addEventListener('pointerdown',e=>{PT.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ if(PT.size===2){od=null;pz={d:pinchD(),dist:V.dist}}else if(PT.size===1){pz=null;od={x:e.clientX,y:e.clientY,yaw:V.yaw,pitch:V.pitch}}});
+cv.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pz&&PT.size>=2){V.dist=clampD(pz.dist*pz.d/pinchD());return render3()}
+ if(!od)return;V.yaw=od.yaw-(e.clientX-od.x)*.008;V.pitch=Math.max(.03,Math.min(1.45,od.pitch+(e.clientY-od.y)*.006));render3()});
+const end3=e=>{PT.delete(e.pointerId);if(PT.size<2)pz=null;if(PT.size===1){const [q]=[...PT.values()];od={x:q.x,y:q.y,yaw:V.yaw,pitch:V.pitch}}else if(!PT.size)od=null};
+cv.addEventListener('pointerup',end3);cv.addEventListener('pointercancel',end3);
+cv.addEventListener('wheel',e=>{e.preventDefault();const k=e.ctrlKey?Math.exp(e.deltaY*.01):(e.deltaY>0?1.08:.93);V.dist=clampD(V.dist*k);render3()},{passive:false});
 function tween(to){const fr={yaw:V.yaw,pitch:V.pitch,dist:V.dist};if(rm){Object.assign(V,to);return render3()}const t0=performance.now();
  const st=now=>{const u=Math.min(1,(now-t0)/450),e=1-(1-u)**3;for(const k in to)V[k]=fr[k]+(to[k]-fr[k])*e;render3();if(u<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
-$('#cams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c)tween(VIEWS[+b.dataset.c]);else tween({yaw:V.yaw+ +b.dataset.r*.4})});
+$('#cams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.zoom)return tween({dist:clampD(V.dist*(+b.dataset.zoom>0?1.25:.8))});if(b.dataset.c)tween(VIEWS[+b.dataset.c]);else tween({yaw:V.yaw+ +b.dataset.r*.4})});
 $('#vw5').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;V.mode=b.dataset.v;$$('#vw5 button').forEach(x=>x.setAttribute('aria-pressed',x===b));
  $('#fig3').hidden=V.mode!=='3d';$('.fig5').hidden=V.mode==='3d';$('#cams').hidden=V.mode!=='3d';upd5()});
 
